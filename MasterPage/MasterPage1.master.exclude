@@ -1,0 +1,1457 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeFile="MasterPage1.master.cs" Inherits="MasterPage" %>
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<%--<head runat="server">
+    <link rel="stylesheet" type="text/css" href="../App_Themes/StyleSheet.css" />
+    <link rel="stylesheet" type="text/css" href="../App_Themes/jquery-ui-1.8.9.custom.css" />
+    <link rel="stylesheet" type="text/css" href="../App_Themes/jquery.alerts.css" />
+    <link rel="stylesheet" type="text/css" href="../App_Themes/jquery.datepick.css" />
+    <link rel="SHORTCUT ICON" href="../signumlogo.ico">
+    <title>SCHOOL MANAGEMENT SYSTEM</title>
+    <script type="text/javascript" src="../Javascript/json2.js"></script>
+    <script type="text/javascript" src="../Javascript/jquery-1.7.1.min.js"></script>
+    <script src="../Javascript/jquery.alerts.js" type="text/javascript"></script>
+    <script type="text/javascript" src="../Javascript/jquery-ui-1.8.9.custom.min.js"></script>
+    <script type="text/javascript" src="../Javascript/dateInputmask.js"></script>  
+    
+    
+    <script type="text/javascript" language="javascript">        
+          $(function () 
+          {
+            $(document).bind("contextmenu",function(e){
+            e.preventDefault();
+            alert("Right Click is not allowed");
+          });
+          $('input').bind('keypress', function (event) 
+          {
+                var regex = new RegExp("^[a-zA-Z0-9._%+-@ ]+$");
+                var key = String.fromCharCode(!event.charCode ? event.which : event.charCode);
+                if (!regex.test(key)) 
+                {
+                   event.preventDefault();
+                   return false;
+                }
+          });              
+            $('#tabs li a').click(function()
+            {
+               var t = $(this).attr('href');
+                if ($(this).hasClass('inactive')) 
+                { 
+                    $('#tabs li a').addClass('inactive');
+                    $(this).removeClass('inactive');
+                }
+                $(this).addClass('active');
+            });      
+        });
+        function LTrim(value) 
+        {
+            var re = /\s*((\S+\s*)*)/;
+            return value.replace(re, "$1");
+        }
+        function RTrim(value)
+        {
+            var re = /((\s*\S+)*)\s*/;
+            return value.replace(re, "$1");
+        }
+        function DoBlur(fld) 
+        {
+            fld.className = 'normalfld';
+        }
+        function DoFocus(fld) 
+        {
+            fld.className = 'focusfld';
+        }
+        function validateEmail(sEmail) 
+        {
+            var filter = /^([\w-\.]+)@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([\w-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/;
+            if (filter.test(sEmail)) 
+            {
+                return true;
+            }
+            else 
+            {
+                return false;
+            }
+        }
+        function Numericvalidation() 
+        {
+            if ((event.keyCode >= 48 && event.keyCode <= 57) || (event.keyCode >= 96 && event.keyCode <= 105) ||
+            (event.keyCode == 8) || (event.keyCode == 9) || (event.keyCode == 12) || (event.keyCode == 27) ||
+            (event.keyCode == 37) || (event.keyCode == 39) || (event.keyCode == 46)) 
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
+        function fnNumericvalidation(control)
+        {
+            $(control).bind('keydown', function(e) 
+            {
+                var key = e.which;
+                if ((key >= 48 && key <= 57) || (key >= 96 && key <= 105) || (key == 8) || (key == 9) || (key == 12) || (key == 27) ||
+                    (key == 37) || (key == 39) || (key == 46)) 
+                    {
+                        return true;
+                    }
+                    else 
+                    {
+                        return false;
+                    }
+            });
+        }        
+        function fnAlphavalidation(control)
+        {
+            $(control).bind('keydown', function(e) 
+            {
+                var key = e.which;
+                if ((key == 65 ||key==66||key==67||key==68) ||
+                    (key == 8) || (key == 9 )) 
+                    {
+                        return true;
+                    }
+                    else 
+                    {
+                        return false;
+                    }
+            });
+        } 
+        function autocomplete(control, array)
+        {
+            $(control).autocomplete({ source: array, selectFirst: true });
+        }
+
+        $.fn.focusNextInputField = function() 
+        {
+            return this.each(function() 
+            {
+                var fields = $(this).parents('form:eq(0),body').find('input', 'textarea');
+                var index = fields.index(this);
+                if (index > -1 && (index + 1) < fields.length) 
+                {
+                    if (fields.eq(index + 1).disabled == false)
+                        fields.eq(index + 1).focus();
+                }
+                return false;
+            });
+        };
+        function keypress(control)
+        {
+           if (event.keyCode == 13) 
+           {
+               $('#' + control.id).focusNextInputField();
+           }
+        }
+       $(function() 
+       {
+       var $inp = $('input:text');
+            $(':input:enabled:visible:first').focus();
+            $inp.bind('keydown', function(e) {
+                var key = e.which;
+                if (key == 13) {
+                    e.preventDefault();
+                    var nxtIdx = $inp.index(this) + 1;
+                    if ($(":input:text:eq(" + nxtIdx + ")").length > 0) {
+                        if ($(":input:text:eq(" + nxtIdx + ")")[0].disabled == false)
+                            $(":input:text:eq(" + nxtIdx + ")").focus();
+                         else {
+                                nxtIdx = $inp.index(this) + 2;
+                                if ($(":input:text:eq(" + nxtIdx + ")").length > 0) {
+                                    if ($(":input:text:eq(" + nxtIdx + ")")[0].disabled == false)
+                                        $(":input:text:eq(" + nxtIdx + ")").focus();
+                                    else{
+                                            nxtIdx = $inp.index(this) + 3;
+                                            if ($(":input:text:eq(" + nxtIdx + ")").length > 0){
+                                                if ($(":input:text:eq(" + nxtIdx + ")")[0].disabled == false)
+                                                    $(":input:text:eq(" + nxtIdx + ")").focus();
+                                            }
+                                            else{
+                                                nxtIdx = $inp.index(this) + 4;
+                                                if ($(":input:text:eq(" + nxtIdx + ")").length > 0){
+                                                    if ($(":input:text:eq(" + nxtIdx + ")")[0].disabled == false)
+                                                        $(":input:text:eq(" + nxtIdx + ")").focus();
+                                                }
+                                                else{
+                                                    nxtIdx = $inp.index(this) + 5;
+                                                    if ($(":input:text:eq(" + nxtIdx + ")").length > 0){
+                                                        if ($(":input:text:eq(" + nxtIdx + ")")[0].disabled == false)
+                                                            $(":input:text:eq(" + nxtIdx + ")").focus();
+                                                    }
+                                                    else{
+                                                        nxtIdx = $inp.index(this) + 6;
+                                                        if ($(":input:text:eq(" + nxtIdx + ")").length > 0){
+                                                            if ($(":input:text:eq(" + nxtIdx + ")")[0].disabled == false)
+                                                                $(":input:text:eq(" + nxtIdx + ")").focus();
+                                                        }
+                                                    }
+                                                }
+                                            }     
+                                        }    
+                                }        
+                           }
+                        }
+                    }
+                });
+        });
+
+        function fngetTodaysDate() 
+        {
+            var m_names = new Array("January", "February", "March","April", "May", "June", "July", "August", "September",
+                        "October", "November", "December");
+            var d = new Date();
+            var curr_date = d.getDate();
+            var curr_month = d.getMonth();
+            var curr_year = d.getFullYear();
+            return curr_date + "-" + m_names[curr_month] + "-" + curr_year;
+        }
+        function fngetDate() 
+        {
+            var d = new Date();
+            var currentDate = d.getDate();
+            var currentMonth = d.getMonth()+1;
+            var currentYear = d.getFullYear();
+            if (currentDate <= 9)
+                currentDate = '0' + currentDate;
+            if (currentMonth <= 9)
+                currentMonth = '0' + currentMonth;
+            return currentDate + "/" + currentMonth + "/" + currentYear;
+        }        
+        function fngetDateMMDDYYYY()
+        {
+            var d = new Date();
+            var currentDate = d.getDate();
+            var currentMonth = d.getMonth()+1;
+            var currentYear = d.getFullYear();
+            if (currentDate <= 9)
+                currentDate = '0' + currentDate;
+            if (currentMonth <= 9)
+                currentMonth = '0' + currentMonth;
+            return currentMonth + "/" + currentDate + "/" + currentYear;
+        }
+        
+        function fnGetWeekDay(date)
+        {
+            var d=new Date(date);
+            var weekday=new Array(7);
+            weekday[0]="Sunday";
+            weekday[1]="Monday";
+            weekday[2]="Tuesday";
+            weekday[3]="Wednesday";
+            weekday[4]="Thursday";
+            weekday[5]="Friday";
+            weekday[6]="Saturday";
+           return weekday[d.getDay()]; 
+        }
+        function fnLastRecordNumber(url, data) 
+        {
+            $.ajax
+            ({
+                 type: "POST",
+                 url: url,
+                 data: data,
+                 contentType: "application/json; charset=utf-8",
+                 dataType: "json",
+                 async: false,
+                 success: function(msg) 
+                 {
+                     return msg.d;
+                 },
+                 error: function(msg) 
+                 {
+                     alert('Error Description:' + msg.d);
+                 }
+             });
+        }
+        function AssignTextboxToAllowNumeric(control) 
+        {
+            $(control).keydown(function(event) { AllowNumericValues(event); });
+        }
+        function AllowNumericValues(event) 
+        {
+            if (event.keyCode == 46 || event.keyCode == 8 || event.keyCode == 9 || event.keyCode == 27 || event.keyCode == 13 ||
+               (event.keyCode == 65 && event.ctrlKey === true) || (event.keyCode >= 35 && event.keyCode <= 39)) 
+               {
+                    return;
+               }
+            else 
+            {
+                if (event.shiftKey || (event.keyCode < 48 || event.keyCode > 57) && (event.keyCode < 96 || event.keyCode > 105)) 
+                {
+                    event.preventDefault();
+                }
+            }
+        }
+        function createTextboxwithvalueDisabled(count, fieldName,width,value,Disabled) 
+        {
+            var textBox = "";
+            if(Disabled==0)
+                textBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name=" + fieldName + " id=txt" + fieldName + "_"+count+" style='width:"+width+";text-transform:uppercase;'   value='"+value+"' />";
+            else 
+                textBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name=" + fieldName + " id=txt" + fieldName + "_"+count+" style='width:"+width+";text-transform:uppercase;'   value='"+value+"' disabled='disabled'/>";    
+            return textBox;
+        }
+        function createTextboxwithvalue(count, fieldName,width,value) 
+        {
+            var textBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name=" + fieldName + " id=txt" + fieldName + "_"+count+" style='width:"+width+";text-transform:uppercase;'   value='"+value+"' />";
+            return textBox;
+        }
+        function createcheckBox(count, fieldName) 
+        {
+            var checkbox = "<input type='checkbox' name=checkbox" + count + " id='chk" + fieldName + "' value='' /> ";
+            return checkbox;
+        }
+        function createcheckBoxWithcheck(count,fieldName,checked) 
+        {
+            var checkbox ;
+            if(checked)
+                checkbox= "<input type='checkbox' name='" + fieldName + "' id='chk" + count + "' value='1' checked='checked' /> ";
+            else
+                checkbox= "<input type='checkbox' name='" + fieldName + "' id='chk" + count + "' value='0' /> ";     
+                
+            return checkbox;
+        }
+        function createDateTextbox(count, fieldName) 
+        {
+            var DatePickertextBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name="+fieldName+ " id=txtDate_" + fieldName + "_"+count+" style='width:150px;'  value='' />";
+            return DatePickertextBox;
+        }
+        function createDateTextboxwithvalue(count, fieldName,value) 
+        {
+            var DatePickertextBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name="+fieldName+ " id=txtDate_" + fieldName + "_"+count+" style='width:150px;'  value="+value+" />";
+            return DatePickertextBox;
+        }
+        
+        function createNumericTextboxwithvalue(count, fieldName,width,maxlength,value) {
+            var DatePickertextBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name='" + fieldName + "' id='txtNumeric" + fieldName + "_"+count+"' style='width:"+width+"' maxlength='"+maxlength+"'  value='"+value+"' />";
+            return DatePickertextBox;
+        }
+        function createNumericTextboxwithvalueDisabled(count, fieldName,width,maxlength,value,Disabled) {
+            var DatePickertextBox = "";
+            if(Disabled==0)
+                DatePickertextBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name='" + fieldName + "' id='txtNumeric" + fieldName + "_"+count+"' style='width:"+width+"' maxlength='"+maxlength+"'  value='"+value+"' />";
+            else
+               DatePickertextBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name='" + fieldName + "' id='txtNumeric" + fieldName + "_"+count+"' style='width:"+width+"' maxlength='"+maxlength+"'  value='"+value+"' disabled='disabled' />";     
+
+            return DatePickertextBox;
+        }
+        
+        function createNumericTextbox(count, fieldName,width,maxlength) 
+        {
+            var DatePickertextBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name='" + fieldName + "' id='txtNumeric" + fieldName + "_"+count+"' style='width:"+width+"' maxlength='"+maxlength+"'  value='' />";
+            return DatePickertextBox;
+        }
+        
+        function createNumericTextboxDisabled(count, fieldName,width,maxlength,Disabled) 
+        {
+            var DatePickertextBox = "";
+            if(Disabled==0)
+                DatePickertextBox= "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name='" + fieldName + "' id='txtNumeric" + fieldName + "_"+count+"' style='width:"+width+"' maxlength='"+maxlength+"'  value='' />";
+            else
+                DatePickertextBox= "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name='" + fieldName + "' id='txtNumeric" + fieldName + "_"+count+"' style='width:"+width+"' maxlength='"+maxlength+"'  value='' disabled='disabled'/>";    
+            return DatePickertextBox;
+        }
+        
+        function createDropDown(mySplitValueList, FieldName)
+        {
+            var DropDownList = "<select id=ddl" + FieldName + " style='width:150px;' onFocus='DoFocus(this);' onBlur='DoBlur(this);' />";
+            DropDownList += "<option value=''>Select</option>";
+            for (j = 0; j < mySplitValueList.length; j++) 
+            {
+                DropDownList += "<option value=''>" + mySplitValueList[j].Remarks + "</option>";
+            }
+            DropDownList += "</select>";
+            alert(DropDownList);
+            return DropDownList;
+        }
+        function createLabel(fieldName, FieldLabel)
+        {
+            var label = "<label align='left' style='width:150px;' id=" + fieldName + ">" + FieldLabel + "  </label>";
+            return label;
+        }
+        function createNumericTextbox_checkNA(count, fieldName,width,maxlength)
+        {
+            var DatePickertextBox = "<input type='text' onFocus='DoFocus(this);' onBlur='onblurcheckvalue(this);' name='" + fieldName + "' id='txtNumeric" + fieldName + "_"+count+"' style='width:"+width+"' maxlength='"+maxlength+"'  value='' />";
+            return DatePickertextBox;
+        }
+        function onblurcheckvalue(fld)
+        {
+            fld.className = 'normalfld';
+            if(fld.value.toLowerCase().indexOf('a')!=-1)
+               fld.value="NA";
+            else if(fld.value.toLowerCase().indexOf('n')!=-1)
+               fld.value="NA";      
+        }
+        
+        function fngetBatchCodeOnKeyPress(control) 
+        {
+            if($(control)[0].value!="")
+            {
+                $.ajax
+                ({
+                    type: "POST",
+                    url: "../MasterPage/Default.aspx/GetBatchCodeOnKeyEnter",
+                    data: "{BatchCode:'"+$(control)[0].value+"'}",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function(msg) 
+                    {
+                        $(control).autocomplete
+                        ({ 
+                            source: msg.d, 
+                            selectFirst: true,
+                            select: function(event, ui) 
+                            {
+                                    var loc_array = ui.item.value.split('|');
+                                    $(control)[0].value = LTrim(RTrim(loc_array[0]));                            
+                                    return false;
+                            }
+                        });
+                    },
+                    error: function(msg) 
+                    {
+                        jAlert('Error Description:'+msg.d, 'Error Message', function(r) 
+                        {
+                            control.focus();
+                        });
+                        return;
+                    }
+                });
+            }
+        }
+        $(document).ready(function()
+        {
+               GetParentMenuDetails();
+        });
+        function GetParentMenuDetails() 
+        {
+            $.ajax
+            ({
+                type: "POST",
+                url: "../MasterPage/Default.aspx/GetParentMenuAccess",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function(msg) 
+                {
+                    if (msg.d.length > 0) 
+                    {
+                       for (var i = 0; i < msg.d.length; i++)
+                       {
+                            if ($('#P_' + msg.d[i].ParentID) != null)
+                                $('#P_' + msg.d[i].ParentID).show();
+                        }
+                    } 
+                    else 
+                    {
+                        jAlert('No menu assign. Please close application and then open', 'Warnning Message', function(r) 
+                        {
+                        });
+                    }
+                },
+                error: function() 
+                {
+                    alert('Error occured in master.')
+                }
+            });
+        }       
+        function GetMenuDetails(ParentMenu) 
+        {
+            $.ajax
+            ({
+                type: "POST",
+                url: "../MasterPage/Default.aspx/GetMenuAccess",
+                data: "{ParentMenu:'"+ParentMenu+"'}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function(msg) 
+                {
+                    if (msg.d.length > 0) 
+                    {                       
+                        setgroupaccess(msg);
+                    } 
+                    else 
+                    {
+                        jAlert('No menu assign', 'Information Message', function(r) {
+                        });
+                    }
+                },
+                error: function() 
+                {
+                    alert('Error occured in master.')
+                }
+            });
+        }
+        function setgroupaccess(msg) 
+        {
+            for (var i = 0; i < msg.d.length; i++) 
+            {
+                if ($('#' + msg.d[i].MenuID) != null)
+                    $('#' + msg.d[i].MenuID).show();
+            }
+        }
+    function onclickMenu(MenuID)
+    {
+       GetMenuDetails(MenuID);      
+       switch(MenuID)
+       {
+            case 1:
+                 $('#1').show();
+                 $('#17').hide();
+                 $('#32').hide();
+                 $('#49').hide();
+                 $('#60').hide();
+                 $('#83').hide();
+                 $('#84').hide();
+            break;
+            case 17:
+                $('#1').hide();
+                $('#17').show();
+                $('#32').hide();
+                $('#49').hide();
+                $('#60').hide();                
+                $('#83').hide();
+                $('#84').hide();
+            break;
+            case 32:
+                $('#1').hide();
+                $('#17').hide();
+                $('#32').show();
+                $('#49').hide();
+                $('#60').hide();
+                $('#83').hide();
+                $('#84').hide();
+            break;
+            case 49:
+                 $('#1').hide();
+                $('#17').hide();
+                $('#32').hide();
+                $('#49').show();
+                $('#60').hide();                
+                $('#83').hide();
+                $('#84').hide();
+            break;
+            case 60:
+                $('#1').hide();
+                $('#17').hide();
+                $('#32').hide();
+                $('#49').hide();
+                $('#60').show();
+                $('#83').hide();
+                $('#84').hide();
+            break;  
+            case 83:
+                $('#1').hide();
+                $('#17').hide();
+                $('#32').hide();
+                $('#49').hide();
+                $('#60').hide();
+                $('#83').show();
+                $('#84').hide();
+            break;  
+            case 84:
+                $('#1').hide();
+                $('#17').hide();
+                $('#32').hide();
+                $('#49').hide();
+                $('#60').hide();
+                $('#83').hide();
+                $('#84').show();
+            break;        
+       }
+    }
+    
+    function fnAccessApply(controlArr)
+    {
+        var Access = '<%= Session["Access"] %>';
+       for(var i=0;i<controlArr.length;i++)
+       {
+            if(controlArr[i]!="")
+            {
+                switch(Access.toLowerCase())
+                {
+                    case "f":
+                        $(controlArr[i]).prop('disabled',null);        
+                    break;
+                    case "m":
+                        if(i==2 || i==4)
+                            $(controlArr[i]).attr('disabled','disabled'); 
+                        else
+                            $(controlArr[i]).prop('disabled',null);   
+                    break;
+                    case "v":
+                        $(controlArr[i]).attr('disabled','disabled');   
+                    break; 
+                    case "n":
+                        $(controlArr[i]).attr('disabled','disabled');   
+                    break; 
+                }
+            }         
+       }     
+    }
+    </script>
+</head>--%>
+<head id="Head1" runat="server">
+    <link href="../App_Themes/StyleSheet.css" rel="stylesheet" type="text/css"></link>
+    <link href="../App_Themes/jquery-ui-1.8.9.custom.css" rel="stylesheet" type="text/css"></link>
+    <link href="../App_Themes/jquery.alerts.css" rel="stylesheet" type="text/css"></link>
+    <link href="../App_Themes/jquery.datepick.css" rel="stylesheet" type="text/css"></link>
+    <title>JES ENGLISH SCHOOL</title>
+    <script type="text/javascript" src="../Javascript/json2.js"></script>
+    <script type="text/javascript" src="../Javascript/jquery-1.7.1.min.js"></script>
+    <script src="../Javascript/jquery.alerts.js" type="text/javascript"></script>
+    <script type="text/javascript" src="../Javascript/jquery-ui-1.8.9.custom.min.js"></script>
+    <script type="text/javascript" src="../Javascript/dateInputmask.js"></script>
+    <script type="text/javascript" language="javascript">        
+          $(function () 
+          {
+            $(document).bind("contextmenu",function(e){
+            e.preventDefault();
+            alert("Right Click is not allowed");
+          });
+          $('input').bind('keypress', function (event) 
+          {
+                var regex = new RegExp("^[a-zA-Z0-9._%+-@ ]+$");
+                var key = String.fromCharCode(!event.charCode ? event.which : event.charCode);
+                if (!regex.test(key)) 
+                {
+                   event.preventDefault();
+                   return false;
+                }
+          });              
+            $('#tabs li a').click(function()
+            {
+               var t = $(this).attr('href');
+                if ($(this).hasClass('inactive')) 
+                { 
+                    $('#tabs li a').addClass('inactive');
+                    $(this).removeClass('inactive');
+                }
+                $(this).addClass('active');
+            });      
+        });
+        function LTrim(value) 
+        {
+            var re = /\s*((\S+\s*)*)/;
+            return value.replace(re, "$1");
+        }
+        function RTrim(value)
+        {
+            var re = /((\s*\S+)*)\s*/;
+            return value.replace(re, "$1");
+        }
+        function DoBlur(fld) 
+        {
+            fld.className = 'normalfld';
+        }
+        function DoFocus(fld) 
+        {
+            fld.className = 'focusfld';
+        }
+        function validateEmail(sEmail) 
+        {
+            var filter = /^([\w-\.]+)@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([\w-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/;
+            if (filter.test(sEmail)) 
+            {
+                return true;
+            }
+            else 
+            {
+                return false;
+            }
+        }
+        function Numericvalidation() 
+        {
+            if ((event.keyCode >= 48 && event.keyCode <= 57) || (event.keyCode >= 96 && event.keyCode <= 105) ||
+            (event.keyCode == 8) || (event.keyCode == 9) || (event.keyCode == 12) || (event.keyCode == 27) ||
+            (event.keyCode == 37) || (event.keyCode == 39) || (event.keyCode == 46)) 
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
+        function fnNumericvalidation(control)
+        {
+            $(control).bind('keydown', function(e) 
+            {
+                var key = e.which;
+                if ((key >= 48 && key <= 57) || (key >= 96 && key <= 105) || (key == 8) || (key == 9) || (key == 12) || (key == 27) ||
+                    (key == 37) || (key == 39) || (key == 46)) 
+                    {
+                        return true;
+                    }
+                    else 
+                    {
+                        return false;
+                    }
+            });
+        }        
+        function fnAlphavalidation(control)
+        {
+            $(control).bind('keydown', function(e) 
+            {
+                var key = e.which;
+                if ((key == 65 ||key==66||key==67||key==68) ||
+                    (key == 8) || (key == 9 )) 
+                    {
+                        return true;
+                    }
+                    else 
+                    {
+                        return false;
+                    }
+            });
+        } 
+        function autocomplete(control, array)
+        {
+            $(control).autocomplete({ source: array, selectFirst: true });
+        }
+
+        $.fn.focusNextInputField = function() 
+        {
+            return this.each(function() 
+            {
+                var fields = $(this).parents('form:eq(0),body').find('input', 'textarea');
+                var index = fields.index(this);
+                if (index > -1 && (index + 1) < fields.length) 
+                {
+                    if (fields.eq(index + 1).disabled == false)
+                        fields.eq(index + 1).focus();
+                }
+                return false;
+            });
+        };
+        function keypress(control)
+        {
+           if (event.keyCode == 13) 
+           {
+               $('#' + control.id).focusNextInputField();
+           }
+        }
+       $(function() 
+       {
+       var $inp = $('input:text');
+            $(':input:enabled:visible:first').focus();
+            $inp.bind('keydown', function(e) {
+                var key = e.which;
+                if (key == 13) {
+                    e.preventDefault();
+                    var nxtIdx = $inp.index(this) + 1;
+                    if ($(":input:text:eq(" + nxtIdx + ")").length > 0) {
+                        if ($(":input:text:eq(" + nxtIdx + ")")[0].disabled == false)
+                            $(":input:text:eq(" + nxtIdx + ")").focus();
+                         else {
+                                nxtIdx = $inp.index(this) + 2;
+                                if ($(":input:text:eq(" + nxtIdx + ")").length > 0) {
+                                    if ($(":input:text:eq(" + nxtIdx + ")")[0].disabled == false)
+                                        $(":input:text:eq(" + nxtIdx + ")").focus();
+                                    else{
+                                            nxtIdx = $inp.index(this) + 3;
+                                            if ($(":input:text:eq(" + nxtIdx + ")").length > 0){
+                                                if ($(":input:text:eq(" + nxtIdx + ")")[0].disabled == false)
+                                                    $(":input:text:eq(" + nxtIdx + ")").focus();
+                                            }
+                                            else{
+                                                nxtIdx = $inp.index(this) + 4;
+                                                if ($(":input:text:eq(" + nxtIdx + ")").length > 0){
+                                                    if ($(":input:text:eq(" + nxtIdx + ")")[0].disabled == false)
+                                                        $(":input:text:eq(" + nxtIdx + ")").focus();
+                                                }
+                                                else{
+                                                    nxtIdx = $inp.index(this) + 5;
+                                                    if ($(":input:text:eq(" + nxtIdx + ")").length > 0){
+                                                        if ($(":input:text:eq(" + nxtIdx + ")")[0].disabled == false)
+                                                            $(":input:text:eq(" + nxtIdx + ")").focus();
+                                                    }
+                                                    else{
+                                                        nxtIdx = $inp.index(this) + 6;
+                                                        if ($(":input:text:eq(" + nxtIdx + ")").length > 0){
+                                                            if ($(":input:text:eq(" + nxtIdx + ")")[0].disabled == false)
+                                                                $(":input:text:eq(" + nxtIdx + ")").focus();
+                                                        }
+                                                    }
+                                                }
+                                            }     
+                                        }    
+                                }        
+                           }
+                        }
+                    }
+                });
+        });
+
+        function fngetTodaysDate() 
+        {
+            var m_names = new Array("January", "February", "March",
+                        "April", "May", "June", "July", "August", "September",
+                        "October", "November", "December");
+
+            var d = new Date();
+            var curr_date = d.getDate();
+            var curr_month = d.getMonth();
+            var curr_year = d.getFullYear();
+            return curr_date + "-" + m_names[curr_month] + "-" + curr_year;
+        }
+        function fngetDate() {
+            var d = new Date();
+            var currentDate = d.getDate();
+            var currentMonth = d.getMonth()+1;
+            var currentYear = d.getFullYear();
+            if (currentDate <= 9)
+                currentDate = '0' + currentDate;
+            if (currentMonth <= 9)
+                currentMonth = '0' + currentMonth;
+            return currentDate + "/" + currentMonth + "/" + currentYear;
+        }
+        
+        function fngetDateMMDDYYYY()
+        {
+            var d = new Date();
+            var currentDate = d.getDate();
+            var currentMonth = d.getMonth()+1;
+            var currentYear = d.getFullYear();
+            if (currentDate <= 9)
+                currentDate = '0' + currentDate;
+            if (currentMonth <= 9)
+                currentMonth = '0' + currentMonth;
+            return currentMonth + "/" + currentDate + "/" + currentYear;
+        }
+        
+        function fnGetWeekDay(date)
+        {
+            var d=new Date(date);
+            var weekday=new Array(7);
+            weekday[0]="Sunday";
+            weekday[1]="Monday";
+            weekday[2]="Tuesday";
+            weekday[3]="Wednesday";
+            weekday[4]="Thursday";
+            weekday[5]="Friday";
+            weekday[6]="Saturday";
+           return weekday[d.getDay()]; 
+        }
+        function fnLastRecordNumber(url, data) 
+        {
+            $.ajax
+            ({
+                 type: "POST",
+                 url: url,
+                 data: data,
+                 contentType: "application/json; charset=utf-8",
+                 dataType: "json",
+                 async: false,
+                 success: function(msg) 
+                 {
+                     return msg.d;
+                 },
+                 error: function(msg) {
+                     alert('Error Description:' + msg.d);
+                 }
+             });
+        }
+        function AssignTextboxToAllowNumeric(control) 
+        {
+            $(control).keydown(function(event) { AllowNumericValues(event); });
+        }
+        function AllowNumericValues(event) 
+        {
+            if (event.keyCode == 46 || event.keyCode == 8 || event.keyCode == 9 || event.keyCode == 27 || event.keyCode == 13 ||
+               (event.keyCode == 65 && event.ctrlKey === true) || (event.keyCode >= 35 && event.keyCode <= 39)) {
+                return;
+            }
+            else 
+            {
+                if (event.shiftKey || (event.keyCode < 48 || event.keyCode > 57) && (event.keyCode < 96 || event.keyCode > 105)) 
+                {
+                    event.preventDefault();
+                }
+            }
+        }
+        function createTextboxwithvalueDisabled(count, fieldName,width,value,Disabled) {
+            var textBox = "";
+            if(Disabled==0)
+                textBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name=" + fieldName + " id=txt" + fieldName + "_"+count+" style='width:"+width+";text-transform:uppercase;'   value='"+value+"' />";
+            else 
+                textBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name=" + fieldName + " id=txt" + fieldName + "_"+count+" style='width:"+width+";text-transform:uppercase;'   value='"+value+"' disabled='disabled'/>";    
+            return textBox;
+        }
+        function createTextboxwithvalue(count, fieldName,width,value) {
+            var textBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name=" + fieldName + " id=txt" + fieldName + "_"+count+" style='width:"+width+";text-transform:uppercase;'   value='"+value+"' />";
+            return textBox;
+        }
+        function createcheckBox(count, fieldName) {
+            var checkbox = "<input type='checkbox' name=checkbox" + count + " id='chk" + fieldName + "' value='' /> ";
+            return checkbox;
+        }
+        function createcheckBoxWithcheck(count,fieldName,checked) {
+            var checkbox ;
+            if(checked)
+                checkbox= "<input type='checkbox' name='" + fieldName + "' id='chk" + count + "' value='1' checked='checked' /> ";
+            else
+                checkbox= "<input type='checkbox' name='" + fieldName + "' id='chk" + count + "' value='0' /> ";     
+                
+            return checkbox;
+        }
+        function createDateTextbox(count, fieldName) {
+            var DatePickertextBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name="+fieldName+ " id=txtDate_" + fieldName + "_"+count+" style='width:150px;'  value='' />";
+            return DatePickertextBox;
+        }
+        function createDateTextboxwithvalue(count, fieldName,value) {
+            var DatePickertextBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name="+fieldName+ " id=txtDate_" + fieldName + "_"+count+" style='width:150px;'  value="+value+" />";
+            return DatePickertextBox;
+        }
+        
+        function createNumericTextboxwithvalue(count, fieldName,width,maxlength,value) {
+            var DatePickertextBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name='" + fieldName + "' id='txtNumeric" + fieldName + "_"+count+"' style='width:"+width+"' maxlength='"+maxlength+"'  value='"+value+"' />";
+            return DatePickertextBox;
+        }
+        function createNumericTextboxwithvalueDisabled(count, fieldName,width,maxlength,value,Disabled) {
+            var DatePickertextBox = "";
+            if(Disabled==0)
+                DatePickertextBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name='" + fieldName + "' id='txtNumeric" + fieldName + "_"+count+"' style='width:"+width+"' maxlength='"+maxlength+"'  value='"+value+"' />";
+            else
+               DatePickertextBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name='" + fieldName + "' id='txtNumeric" + fieldName + "_"+count+"' style='width:"+width+"' maxlength='"+maxlength+"'  value='"+value+"' disabled='disabled' />";     
+
+            return DatePickertextBox;
+        }
+        
+        function createNumericTextbox(count, fieldName,width,maxlength) {
+            var DatePickertextBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name='" + fieldName + "' id='txtNumeric" + fieldName + "_"+count+"' style='width:"+width+"' maxlength='"+maxlength+"'  value='' />";
+            return DatePickertextBox;
+        }
+        
+        function createNumericTextboxDisabled(count, fieldName,width,maxlength,Disabled) {
+            var DatePickertextBox = "";
+            if(Disabled==0)
+                DatePickertextBox= "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name='" + fieldName + "' id='txtNumeric" + fieldName + "_"+count+"' style='width:"+width+"' maxlength='"+maxlength+"'  value='' />";
+            else
+                DatePickertextBox= "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name='" + fieldName + "' id='txtNumeric" + fieldName + "_"+count+"' style='width:"+width+"' maxlength='"+maxlength+"'  value='' disabled='disabled'/>";    
+            return DatePickertextBox;
+        }
+        
+        function createDropDown(mySplitValueList, FieldName) {
+
+            var DropDownList = "<select id=ddl" + FieldName + " style='width:150px;' onFocus='DoFocus(this);' onBlur='DoBlur(this);' />";
+            DropDownList += "<option value=''>Select</option>";
+            for (j = 0; j < mySplitValueList.length; j++) {
+                DropDownList += "<option value=''>" + mySplitValueList[j].Remarks + "</option>";
+            }
+            //DropDownList += "<option value='99'>All</option>";
+            DropDownList += "</select>";
+            alert(DropDownList);
+            return DropDownList;
+        }
+        function createLabel(fieldName, FieldLabel) {
+            var label = "<label align='left' style='width:150px;' id=" + fieldName + ">" + FieldLabel + "  </label>";
+            return label;
+        }
+        function createNumericTextbox_checkNA(count, fieldName,width,maxlength) {
+            var DatePickertextBox = "<input type='text' onFocus='DoFocus(this);' onBlur='onblurcheckvalue(this);' name='" + fieldName + "' id='txtNumeric" + fieldName + "_"+count+"' style='width:"+width+"' maxlength='"+maxlength+"'  value='' />";
+            return DatePickertextBox;
+        }
+        function onblurcheckvalue(fld){
+            fld.className = 'normalfld';
+            if(fld.value.toLowerCase().indexOf('a')!=-1)
+               fld.value="NA";
+            else if(fld.value.toLowerCase().indexOf('n')!=-1)
+               fld.value="NA";      
+        }
+        
+        function fngetBatchCodeOnKeyPress(control) 
+        {
+            if($(control)[0].value!=""){
+                $.ajax({
+                    type: "POST",
+                    url: "../MasterPage/Default.aspx/GetBatchCodeOnKeyEnter",
+                    data: "{BatchCode:'"+$(control)[0].value+"'}",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function(msg) 
+                    {
+                        $(control).autocomplete
+                        ({ 
+                            source: msg.d, 
+                            selectFirst: true,
+                            select: function(event, ui) 
+                            {
+                                    var loc_array = ui.item.value.split('|');
+                                    $(control)[0].value = LTrim(RTrim(loc_array[0]));                            
+                                    return false;
+                            }
+                        });
+                    },
+                    error: function(msg) 
+                    {
+                        jAlert('Error Description:'+msg.d, 'Error Message', function(r) 
+                        {
+                            control.focus();
+                        });
+                        return;
+                    }
+                });
+            }
+        }
+        $(document).ready(function()
+        {
+               GetParentMenuDetails();
+        });
+        function GetParentMenuDetails() 
+        {
+            $.ajax
+            ({
+                type: "POST",
+                url: "../MasterPage/Default.aspx/GetParentMenuAccess",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function(msg) 
+                {
+                    if (msg.d.length > 0) 
+                    {
+                       for (var i = 0; i < msg.d.length; i++)
+                       {
+                            if ($('#P_' + msg.d[i].ParentID) != null)
+                                $('#P_' + msg.d[i].ParentID).show();
+                       }
+                    } 
+                    else 
+                    {
+                        jAlert('No menu assign. Please Close application.', 'Information Message', function(r) 
+                        {                            
+                        });
+                    }
+                },
+                error: function() 
+                {
+                    alert('Error occured in master.')
+                }
+            });
+        }       
+        function GetMenuDetails(ParentMenu) 
+        {
+            $.ajax({
+                type: "POST",
+                url: "../MasterPage/Default.aspx/GetMenuAccess",
+                data: "{ParentMenu:'"+ParentMenu+"'}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function(msg) 
+                {
+                    if (msg.d.length > 0) 
+                    {                       
+                        setgroupaccess(msg);
+                    } 
+                    else 
+                    {
+                        jAlert('No menu assign', 'Information Message', function(r)
+                        {
+                        });
+                    }
+                },
+                error: function() 
+                {
+                    alert('Error occured in master.')
+                }
+            });
+        }
+        function setgroupaccess(msg) 
+        {
+            for (var i = 0; i < msg.d.length; i++) 
+            {
+                if ($('#' + msg.d[i].MenuID) != null)
+                    $('#' + msg.d[i].MenuID).show();
+            }
+        }
+
+    function onclickMenu(MenuID)
+    {
+       GetMenuDetails(MenuID);      
+       switch(MenuID)
+       {
+            case 1:
+             $('#1').show();
+             $('#17').hide();
+             $('#32').hide();
+             $('#49').hide();
+             $('#60').hide();
+             $('#83').hide();
+             $('#84').hide();
+            break;
+            case 17:
+                $('#1').hide();
+                $('#17').show();
+                $('#32').hide();
+                $('#49').hide();
+                $('#60').hide();
+                $('#83').hide();
+                $('#84').hide();
+            break;
+            case 32:
+                $('#1').hide();
+                $('#17').hide();
+                $('#32').show();
+                $('#49').hide();
+                $('#60').hide();
+                $('#83').hide();
+                $('#84').hide();
+            break;
+            case 49:
+                 $('#1').hide();
+                $('#17').hide();
+                $('#32').hide();
+                $('#49').show();
+                $('#60').hide();
+                $('#83').hide();
+                $('#84').hide();
+            break;
+            case 60:
+                $('#1').hide();
+                $('#17').hide();
+                $('#32').hide();
+                $('#49').hide();
+                $('#60').show();
+                $('#83').hide();
+                $('#84').hide();
+            break;  
+            case 83:
+                $('#1').hide();
+                $('#17').hide();
+                $('#32').hide();
+                $('#49').hide();
+                $('#60').hide();
+                $('#83').show();
+                $('#84').hide();
+            break;  
+            case 84:
+                $('#1').hide();
+                $('#17').hide();
+                $('#32').hide();
+                $('#49').hide();
+                $('#60').hide();
+                $('#83').hide();
+                $('#84').show();
+            break;         
+       }
+    }
+    
+    function fnAccessApply(controlArr)
+    {
+           var Access = '<%= Session["Access"] %>';
+           for(var i=0;i<controlArr.length;i++)
+           {
+                if(controlArr[i]!="")
+                {
+                    switch(Access.toLowerCase())
+                    {
+                        case "f":
+                            $(controlArr[i]).prop('disabled',null);        
+                        break;
+                        case "m":
+                            if(i==2 || i==4)
+                                $(controlArr[i]).attr('disabled','disabled'); 
+                            else
+                                $(controlArr[i]).prop('disabled',null);   
+                        break;
+                        case "v":
+                            $(controlArr[i]).attr('disabled','disabled');   
+                        break; 
+                        case "n":
+                            $(controlArr[i]).attr('disabled','disabled');   
+                        break; 
+                    }
+                }         
+           }     
+    }
+    </script>
+</head>
+<body style="margin: 0; padding: o;">
+    <form id="form1" runat="server">
+    <div class="sms-head">
+        <img src="../images/Picture3.png" alt="S.V. Highschool" style="float:left; margin-left: 10px;
+            padding: 5px; width: 70px; height: 52px;" />
+        <img src="../images/signum-logo-master.png" alt="Signum ITechnology Pvt. Ltd." style="float: right;
+            margin-right: 10px; padding: 5px;" />
+        <div class="client-name" style="color: Maroon;">
+            Smt. Shyampati Devi Mishra Educational Trust
+            <p style="font-style: normal; font-size: x-large; color: Maroon; margin: 2px 0px 0px 0px;">
+                JES ENGLISH SCHOOL</p>
+        </div>
+    </div>
+    <div class="subheader">
+        <div class="subheader-info-left" style="font-weight: bold">
+            Academic Year -&nbsp;&nbsp;<%= Session["acadmicyear"] %>
+            <span style="padding-left: 100px;">Welcome - &nbsp;&nbsp;<%= Session["UserName"]%></span>
+        </div>
+        <div class="subheader-info-right" style="color: Maroon; font-weight: bold;">
+            <a href="../frmLogin.aspx">Logout</a></div>
+        <div class="subheader-info-right" style="color: Maroon; font-weight: bold;">
+            <a>Home</a></div>
+    </div>
+    <div class="app-body">
+        <div class="app-contentwrapper">
+            <div class="app-content">
+                <div class="app-horizontal-menu">
+                    <div class="app-horizontal-menu-buttonbar">
+                        <ul id="1" style="display: none;">
+                            <li id="2" style="display: none;"><a href="../Entry/EntryPage.aspx">NEW STUDENT ADMISSION
+                            </a></li>
+                            <li id="3" style="display: none;"><a href="../Entry/ReNewaddmission.aspx">RENEW STUDENT
+                                ADMISSION </a></li>
+                            <li id="4" style="display: none;"><a href="../Entry/frmgrassignment.aspx">GENERAL REGISTER
+                                NUMBER</a></li>
+                            <li id="67" style="display: none;"><a href="../Entry/RollNumberUpdation.aspx">ROLL NUMBER
+                                UPDATION</a></li>
+                            <li id="5" style="display: none;"><a>TUITION FEE RECEIPT</a></li>
+                            <li id="6" style="display: none;"><a href="../Entry/ComputerFee.aspx">COMPUTER FEE RECEIPT
+                            </a></li>
+                            <li id="7" style="display: none;"><a href="../Entry/TermFee.aspx">TERM FEE RECEIPT</a></li>
+                            <li id="8" style="display: none;"><a href="../Entry/UniformFee.aspx">UNIFORM FEE RECEIPT</a></li>
+                            <li id="9" style="display: none;"><a href="../Entry/BookFee.aspx">BOOK FEE RECEIPT</a></li>
+                            <li id="10" style="display: none;"><a href="../Entry/AdditionalFee.aspx">ADDITIONALRECEIPT</a></li>
+                            <li id="11" style="display: none;"><a href="../Entry/Attendence.aspx">STUDENT ATTENDANCE</a></li>
+                            <li id="12" style="display: none;"><a href="../Entry/PrimaryMarksEntry.aspx">PRIMARY
+                                MARKS</a></li>
+                            <li id="13" style="display: none;"><a href="../Entry/SecoundaryMarksEntry.aspx">SECONDARY
+                                MARKS</a></li>
+                            <li id="14" style="display: none;"><a href="../Entry/ChequeBounce.aspx">CHEQUE BOUNCE</a></li>
+                            <li id="15" style="display: none;"><a href="../Entry/ExamTimeTableEntry.aspx">EXAM TIME
+                                TABLE </a></li>
+                            <li id="16" style="display: none;"><a href="../Entry/LiabraryManagement.aspx">LIBRARY
+                                BOOK ENTRY</a></li>
+                            <li id="87" style="display: none;"><a href="../Entry/BusFee.aspx">BUS MONTH FEE ENTRY</a></li>
+                            <li id="88" style="display: none;"><a href="../Entry/DanceFee.aspx">DANCE MONTH FEE
+                                ENTRY</a></li>
+                            <li id="80" style="display: none;"><a href="../Entry/MonthFee.aspx">MONTH FEE ENTRY</a></li>
+                        </ul>
+                        <ul id="17" style="display: none;">
+                            <li id="18" style="display: none;"><a href="../Master/CompanyMaster.aspx">ACADEMIC YEAR
+                                MASTER</a></li>
+                            <li id="19" style="display: none;"><a href="../Master/BatchMaster.aspx">BATCH MASTER
+                            </a></li>
+                            <li id="20" style="display: none;"><a href="../Master/frmclassmaster.aspx">CLASS MASTER
+                            </a></li>
+                            <li id="22" style="display: none;"><a href="../Master/StudentMaster.aspx">STUDENT MASTER</a></li>
+                            <li id="23" style="display: none;"><a href="../Master/othermaster.aspx">OTHER FEE MASTER</a></li>
+                            <li id="24" style="display: none;"><a href="../Master/Uniformfeemaster.aspx">UNIFORM
+                                FEE MASTER</a></li>
+                            <li id="76" style="display: none;"><a href="../Master/UniformTypeMaster.aspx">UNIFORM
+                                TYPE MASTER</a></li>
+                            <li id="25" style="display: none;"><a href="../Master/Bookfeemaster.aspx">BOOK FEE MASTER</a></li>
+                            <li id="26" style="display: none;"><a href="../Master/Additionaltypemaster.aspx">ADDITIONAL
+                                TYPE MASTER</a></li>
+                            <li id="27" style="display: none;"><a href="../Master/Additionalfeemaster.aspx">ADDITIONAL
+                                FEE MASTER</a></li>
+                            <li id="28" style="display: none;"><a href="../Master/PrimaryCourseMaster.aspx">PRIMARY
+                                SUBJECT MASTER</a></li>
+                            <li id="29" style="display: none;"><a href="../Master/CourseMaster.aspx">SECONDARY SUBJECT
+                                MASTER</a></li>
+                            <li id="30" style="display: none;"><a href="../Master/BookCategoryMaster.aspx">LIBRARY
+                                BOOK CATEGORY MASTER</a></li>
+                            <li id="31" style="display: none;"><a href="../Master/BookMaster.aspx">LIBRARY BOOK
+                                MASTER</a></li>
+                            <li id="70" style="display: none;"><a href="../Master/BookSetMaster.aspx">BOOK STOCK
+                                MASTER</a></li>
+                            <li id="71" style="display: none;"><a href="../Master/WorkingDayMaster.aspx">WORKING
+                                DAY MASTER</a></li>
+                            <li id="75" style="display: none;"><a href="../Master/TeacherMaster.aspx">TEACHER MASTER</a></li>
+                            <li id="81" style="display: none;"><a href="../Master/BookTypeMaster.aspx">BOOK TYPE
+                                MASTER</a></li>
+                            <li id="82" style="display: none;"><a href="../Master/Booktypefeemaster.aspx">BOOK TYPE
+                                FEE MASTER</a></li>
+                        </ul>
+                        <ul id="32" style="display: none">
+                            <li id="33" style="display: none;"><a href="../reports/AdmissionRegister.aspx">NEW ADMISSION
+                                REGISTER </a></li>
+                            <li id="34" style="display: none;"><a href="../reports/RenewAdmissionRegister.aspx">
+                                RENEW ADMISSION REGISTER </a></li>
+                            <li id="35" style="display: none;"><a href="../reports/PaidFeeRegister.aspx">PAID FEE
+                                REGISTER</a></li>
+                            <li id="69" style="display: none;"><a href="../Reports/BankDepositedPaidFeeRegister.aspx">
+                                BANK DEPOSIT REGISTER</a></li>
+                            <li id="36" style="display: none;"><a href="../reports/MonthlyFeeRegister.aspx">MONTHLY
+                                FEE CHART </a></li>
+                            <li id="37" style="display: none;"><a href="../Reports/UniformBookPaidFeeRegister.aspx">
+                                UNIFORM/BOOK FEE REGISTER</a></li>
+                            <li id="38" style="display: none;"><a href="../reports/FeeChart.aspx">FEE CHART REGISTER</a></li>
+                            <li id="39" style="display: none;"><a href="../reports/FeePendingRegister.aspx">DEFAULTER
+                                STUDENT REGISTER</a></li>
+                            <li id="41" style="display: none;"><a href="../reports/AttendanceRegister.aspx">ATTENDANCE
+                                REGISTER </a></li>
+                            <li id="42" style="display: none;"><a href="../reports/DailyCollectionRegister.aspx">
+                                DAILY COLLECTION REGISTER</a></li>
+                            <li id="43" style="display: none;"><a href="../reports/Greensheetsjunior.aspx">GREEN
+                                SHEET - PRIMARY</a></li>
+                            <li id="44" style="display: none;"><a href="../reports/Greensheets.aspx">GREEN SHEET
+                                - SECONDARY</a></li>
+                            <li id="45" style="display: none;"><a href="../Reports/PendingReturnBookRegister.aspx">
+                                LIBRARY MANAGEMENT REGISTER</a></li>
+                            <li id="46" style="display: none;"><a href="../reports/ChequeRegister.aspx">CHEQUE DETAILS
+                                REGISTER </a></li>
+                            <li id="47" style="display: none;"><a href="../reports/BounceChequeRegister.aspx">BOUNCE
+                                CHEQUE REGISTER </a></li>
+                            <li id="73" style="display: none;"><a href="../Reports/StockRegister.aspx">BOOK STOCK
+                                REGISTER</a></li>
+                            <li id="48" style="display: none;"><a href="../Reports/BookstockRegister.aspx">LIBRARY
+                                BOOK STOCK REGISTER</a></li>
+                            <li id="74" style="display: none;"><a href="../Reports/DiscountStudRegister.aspx">DISCOUNTED
+                                STUDENT LIST</a></li>
+                            <li id="79" style="display: none;"><a href="../Reports/BirthdayRegister.aspx">BIRTHDAY
+                                REGISTER</a></li>
+                            <li id="78" style="display: none;"><a href="../Reports/ActivityRegister.aspx">ACTIVITY
+                                REGISTER</a></li>
+                            <li id="85" style="display: none;"><a>ADDITIONAL FEE REGISTER</a></li>
+                            <li id="86" style="display: none;"><a>ID CARD</a></li>
+                            <li id="89" style="display: none;"><a href="../Reports/BusFeeRegister.aspx">BUS MONTH
+                                FEE REGISTER</a></li>
+                            <li id="90" style="display: none;"><a href="../Reports/DanceFeeRegister.aspx">DANCE
+                                MONTH FEE REGISTER</a></li>
+                        </ul>
+                        <ul id="49" style="display: none">
+                            <li id="40" style="display: none;"><a href="../Document/StudentList.aspx">STUDENT LIST
+                            </a></li>
+                            <li id="68" style="display: none;"><a href="../Document/StudentGRRegister.aspx">STUDENT
+                                GR REGISTER</a></li>
+                            <li id="53" style="display: none;"><a href="../Document/TecherMarkList.aspx">TEACHER
+                                MARK SHEET</a></li>
+                            <li id="59" style="display: none;"><a href="../Document/Examtimetable.aspx">EXAM TIME
+                                TABLE</a></li>
+                            <li id="57" style="display: none;"><a href="../Document/Result_Primary.aspx">PRIMARY
+                                RESULT</a></li>
+                            <li id="58" style="display: none;"><a href="../Document/Result_Secondary.aspx">SECONDARY
+                                RESULT</a></li>
+                            <li id="50" style="display: none;"><a href="../Document/BonafiedRequestForm.aspx">BONAFIED
+                                REQUEST FORM</a></li>
+                            <li id="51" style="display: none;"><a href="../Document/LeavingRequestForm.aspx">LEAVING
+                                REQUEST FORM </a></li>
+                            <li id="54" style="display: none;"><a href="../Document/BonafiedCertificate.aspx">BONAFIED
+                                CERTIFICATE </a></li>
+                            <li id="55" style="display: none;"><a href="../Document/LeavingCertificate.aspx">LEAVING
+                                CERTIFICATE</a></li>
+                            <li id="52" style="display: none;"><a href="../Document/DuplicateReceipt.aspx">DUPLICATE
+                                RECEIPT</a></li>
+                            <li id="56" style="display: none;"><a href="../Document/ExperianceCertificate.aspx">
+                                EXPERIENCE CERTIFICATE</a></li>
+                            <li id="77" style="display: none;"><a href="../Document/CreateDatabaseBackup.aspx">CREATE
+                                DATABASE BACKUP</a></li>
+                        </ul>
+                        <ul id="60" style="display: none">
+                            <li id="61" style="display: none;"><a href="../Home/Password.aspx">CHANGE PASSWORD</a></li>
+                            <li id="62" style="display: none;"><a href="../Home/DisplayGroup.aspx">USER MANAGEMENT</a></li>
+                            <li id="63" style="display: none;"><a href="../Home/ForgetPassword.aspx">RESET PASSWORD
+                            </a></li>
+                            <li id="64" style="display: none;"><a href="../Home/AccessControlaspx.aspx">MENU ACCESS
+                                MANAGEMENT</a></li>
+                            <li id="65" style="display: none;"><a href="../Home/frmAccessControl.aspx">RIGHT ACCESS
+                                MANAGEMENT</a></li>
+                            <li id="66" style="display: none;"><a href="../BankDetails/BankMaster.aspx">BANK ACCOUNT
+                                MANAGEMENT</a></li>
+                            <li id="72" style="display: none;"><a href="../Home/DiscountstudentUpdation.aspx">DISCOUNT
+                                MANAGEMENT</a></li>
+                            <li style="display: none;" id="0"><a href="../home/UpdateMaster.aspx">UPDATE MASTER</a></li>
+                        </ul>
+                        <ul id="83" style="display: none">
+                        </ul>
+                        <ul id="84" style="display: none">
+                        </ul>
+                    </div>
+                </div>
+                <div class="pagebody">
+                    <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
+                    </asp:ContentPlaceHolder>
+                </div>
+                <div class="app-pagefooter">
+                    Developed by:<a href="http://www.signumitechnology.com" style="color: blue"> Signum
+                        iTechnology Pvt. Ltd.</a></div>
+            </div>
+            <div class="app-sidebar" id="tree">
+                <div>
+                    <div class="app-subnavi">
+                        <div class="app-subnavi-icon wicked-WikiHome">
+                            <a class="icon">
+                                <img src="../images/4.png" alt="" onclick="onclickMenu(1)" /></a>
+                        </div>
+                        <div class="app-subnavi-point">
+                            <a href="../Retrieval/StudentRetrival.aspx" accesskey="H"><span class="accessKey">Record</span>
+                                Retrival</a>
+                        </div>
+                    </div>
+                    <div class="app-subnavi" id="P_1" style="display: none;">
+                        <div class="app-subnavi-icon wicked-WikiUsage">
+                            <a class="icon">
+                                <img src="../images/5.png" alt="" onclick="onclickMenu(1);" /></a>
+                        </div>
+                        <div class="app-subnavi-point">
+                            <a href="../masterpage/Default.aspx?menuid=1" accesskey="U"><span class="accessKey">
+                                Data</span>Entry</a>
+                        </div>
+                    </div>
+                    <div class="app-subnavi" id="P_17" style="display: none;">
+                        <div class="app-subnavi-icon wicked-RecentChanges">
+                            <a class="icon">
+                                <img src="../images/8.png" alt="" onclick="onclickMenu(17);" /></a>
+                        </div>
+                        <div class="app-subnavi-point">
+                            <a href="../masterpage/Default.aspx?menuid=17" accesskey="R"><span class="accessKey">
+                                Masters</span>Creation </a>
+                        </div>
+                    </div>
+                    <div class="app-subnavi" id="P_32" style="display: none;">
+                        <div class="app-subnavi-icon wicked-AllPages">
+                            <a class="icon">
+                                <img src="../images/9.png" alt="" onclick="onclickMenu(32);" /></a>
+                        </div>
+                        <div class="app-subnavi-point">
+                            <a href="../masterpage/Default.aspx?menuid=32" accesskey="A"><span class="accessKey">
+                                R</span>eports</a>
+                        </div>
+                    </div>
+                    <div class="app-subnavi" id="P_49" style="display: none;">
+                        <div class="app-subnavi-icon wicked-AllPages">
+                            <a class="icon">
+                                <img src="../images/10.png" alt="" onclick="onclickMenu(49);" /></a>
+                        </div>
+                        <div class="app-subnavi-point">
+                            <a href="../masterpage/Default.aspx?menuid=49" accesskey="A"><span class="accessKey">
+                                D</span>ocument</a>
+                        </div>
+                    </div>
+                    <div class="app-subnavi" id="P_60" style="display: none;">
+                        <div class="app-subnavi-icon wicked-AllPages">
+                            <a class="icon">
+                                <img src="../images/6.png" alt="" onclick="onclickMenu(60);" /></a>
+                        </div>
+                        <div class="app-subnavi-point">
+                            <a href="../masterpage/Default.aspx?menuid=60" accesskey="A"><span class="accessKey">
+                                Administrator</span>Tool</a>
+                        </div>
+                    </div>
+                    <div class="app-subnavi" id="P_83" style="display: none;">
+                        <div class="app-subnavi-icon wicked-AllPages">
+                            <a class="icon">
+                                <img src="../Images/email.png" alt="" onclick="../Email/Email.aspx" /></a>
+                        </div>
+                        <div class="app-subnavi-point">
+                            <a href="../masterpage/Default.aspx?menuid=83" accesskey="A"><span class="accessKey">
+                                E</span>Mail</a>
+                        </div>
+                    </div>
+                    <div class="app-subnavi" id="P_84" style="display: none;">
+                        <div class="app-subnavi-icon wicked-AllPages">
+                            <a class="icon">
+                                <img src="../Images/msg.jpg" alt="" onclick="../SMS/SMS.aspx" /></a>
+                        </div>
+                        <div class="app-subnavi-point">
+                            <a href="../masterpage/Default.aspx?menuid=84" accesskey="A"><span class="accessKey">
+                                SMS</span></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </form>
+</body>
+</html>

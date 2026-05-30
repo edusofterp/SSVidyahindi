@@ -1,0 +1,1720 @@
+﻿using System;
+using System.Collections;
+using System.Configuration;
+using System.Data;
+using System.Linq;
+using System.Web;
+using System.Web.Security;
+using System.Web.UI;
+using System.Web.UI.HtmlControls;
+using System.Web.UI.WebControls;
+using System.Web.UI.WebControls.WebParts;
+using System.Xml.Linq;
+using System.Web.Services;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+
+public partial class Accounts_BillPaymentReport : System.Web.UI.Page
+{
+    protected void Page_Load(object sender, EventArgs e)
+    {
+        if (Session["UserName"] == null)
+        {
+            Response.Redirect("~/frmlogin.aspx", false);
+            return;
+        }
+    }
+
+    [WebMethod]
+    public static List<BusinessEntities> GetBillPaymentDetails(string detailsummary,string startdate, string enddate, int companyCode, int expenditureCode, string CompanyName, string Expenditurename, string status, string isChequeCash, string collegeSchool, string bankname, Int32 bankcode)
+    {
+        OperationClass operation = new OperationClass();
+        List<BusinessEntities> ilist = new List<BusinessEntities>();
+        string condition = ""; string condition1 = ""; string con = ""; string condition2 = ""; string mode = "", mode1 = "";
+        string con1 = "";
+        string condition4 = "";
+        int state = 0;
+        try
+        {
+            DateTime datestart = new DateTime();
+            DateTime dateend = new DateTime();
+            if (startdate != "" && enddate == "")
+            {
+
+                datestart = DateTime.ParseExact(startdate, "dd/MM/yyyy", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None);
+                startdate = datestart.ToString("MM/dd/yyyy");
+                con = con + " and  DATEDIFF(d,convert(varchar,b.created_on,101),'" + startdate + "')=0";
+                
+            }
+            if (startdate != "" && enddate != "")
+            {
+
+                datestart = DateTime.ParseExact(startdate, "dd/MM/yyyy", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None);
+                startdate = datestart.ToString("MM/dd/yyyy");
+
+
+                dateend = DateTime.ParseExact(enddate, "dd/MM/yyyy", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None);
+                enddate = dateend.ToString("MM/dd/yyyy");
+
+                
+                con = con + " and  (CASE WHEN p.Is_Cheque_Cash =3 THEN DATEDIFF(d,convert(varchar,p.Cheque_Date,101),'" + startdate + "') when p.Is_Cheque_Cash =4 then DATEDIFF(d,convert(varchar,p.Cash_Date,101),'" + startdate
+                    + "') ELSE DATEDIFF(d,convert(varchar,p.Ecs_Date,101),'" + startdate + "') end)<=0  and (CASE WHEN p.Is_Cheque_Cash =3 THEN DATEDIFF(d,convert(varchar,p.Cheque_Date,101),'" + enddate + "') when p.Is_Cheque_Cash =4 then  DATEDIFF(d,convert(varchar,p.Cash_Date,101),'" + enddate + "')  ELSE DATEDIFF(d,convert(varchar,p.Ecs_Date,101),'" + enddate + "') end)>=0";
+                con1 = con1 + " and  DATEDIFF(d,convert(varchar,c.Created_On,101),'" + startdate + "')<=0 and DATEDIFF(d,convert(varchar,c.Created_On,101),'" + enddate + "')>=0";
+            }
+
+            if (CompanyName != "")
+            {
+                if (CompanyName.ToLower() != "yyy")
+                {                 
+                    condition = "(select CompanyExpense_code from tblCompanyExpenseMaster where CompanyExpense_code=" + companyCode + " )"; 
+                }
+                else
+                {
+                    condition = "(select CompanyExpense_code from tblCompanyExpenseMaster)";
+                }
+            }
+            if (Expenditurename != "")
+            {
+                if (Expenditurename.ToLower() != "yyy")
+                
+                {
+                    condition1 = "(select Expenditure_Code from tblExpendituremaster where Expenditure_Code=" + expenditureCode + ")";
+                }
+                else
+                {
+                    condition1 = "(select Expenditure_Code from tblExpendituremaster where Is_Cancel_Expenditure!=1)";
+                }
+            }
+
+            if (bankname != "")
+            {
+                if (bankname.ToLower() != "yyy")
+                {
+                    condition4 = string.Format(@" and bank_code={0}", bankcode);
+                }
+                else
+                {
+                    condition4 = "";
+                }
+            }
+            if (status != "")
+            {
+                if (status.ToLower() != "yyy")
+                {
+                  
+                    if (status == "P" || status == "p")
+                        state = 1;
+                    else
+                        state = 0;
+
+                    condition2 = "(select is_billPaid_Unpaid from tblBillEntry where is_billPaid_Unpaid=" + state + ")";
+                }
+                else
+                {
+                    condition2 = "(select is_billPaid_Unpaid from tblBillEntry)";
+                }
+            }
+            if (isChequeCash != "")
+            {
+                if (isChequeCash != "2")
+                {
+                    mode = string.Format(@" and p.Is_Cheque_Cash={0}", isChequeCash);
+                }
+                else
+                {
+                    mode = "";
+                }
+            }
+            else
+            {
+                mode = "";
+            }
+
+            if (collegeSchool != "")
+            {
+                if (collegeSchool != "0")
+                {
+                    mode1 = string.Format(@" for_college_school={0} and", collegeSchool);
+                }
+                else
+                {
+                    mode1 = "";
+                }
+            }
+            else
+            {
+                mode1 = "";
+            }
+
+            string condition3;
+            if (isChequeCash == "" || isChequeCash.ToUpper() == "YYY" || isChequeCash == "2")
+            {
+
+                condition3 = string.Format(@"
+
+
+select distinct Bill_Id,CompanyExpense_Name,a.Bill_Invoice_No 'Bill Invoice No',c.Created_On,Particulars,AmountToPay,Is_Cheque_Cash,Is_BillPaid_UnPaid,Expenditure_Name,
+companyexpense_Address,Cheque_Date,Cash_Date,Ecs_Date,c.Created_On Bill_date,ChequeNo,Cheque_Amount,
+Cash_Amount,Ecs_Amount,bankname='',AccountNo=''
+ from tblBillEntry a,tblCompanyExpenseMaster b,tblpaymententry c,tblExpenditureMaster d
+where {6} a.Company_Expense_Code=b.CompanyExpense_Code and a.Bill_Invoice_No=c.Bill_Invoice_No
+and a.Bill_Id=c.Bill_EntryNo and 
+d.expenditure_code=a.expenditure_code 
+and c.CompanyExpense_code in {0} 
+and d.expenditure_code in {1} 
+and  
+  
+Is_BillPaid_UnPaid={8} {3}
+
+
+order by Bill_Id
+", condition, condition1, Convert.ToInt32(HttpContext.Current.Session["Year"]), con1, condition2, mode, mode1, condition4, state);
+                
+            }
+            else
+                condition3 = "";
+
+//            string sqlBillPayment = string.Format(@"select distinct b.Bill_Id,c.CompanyExpense_Name,
+//b.Bill_Invoice_No 'Bill Invoice No' ,p.Created_On,b.Particulars,b.AmountToPay,b.Is_BillPaid_UnPaid,a.Expenditure_Name,
+//c.companyexpense_Address, p.Cheque_Date,p.Cash_Date,p.Ecs_Date,Is_Cheque_Cash,p.chequeno,p.Cash_Amount,p.Cheque_Amount,p.Ecs_Amount,
+//bankname=(select bankname from TBL_ACCOUNTBANKLIST b1 where isnull(p.bank_code,1)=b1.id),          
+//AccountNo=(select distinct accountno from tbl_AccountBankAccount c1
+//  where isnull(p.bank_code,1)=c1.bankid)
+//from tblBillEntry b,tblCompanyExpenseMaster c,tblExpenditureMaster a,tblpaymententry p where {7}   
+//c.CompanyExpense_code=b.Company_Expense_code and
+//a.expenditure_code=b.expenditure_code and a.Expenditure_Code=p.CompanyExpense_Code  and b.Bill_Invoice_No=p.Bill_Invoice_No and b.Bill_Id=p.Bill_EntryNo
+//and b.is_billPaid_Unpaid in {4} and c.CompanyExpense_code in {0} 
+//and a.expenditure_code in  {1} {3} 
+//and b.company_expense_code=c.companyexpense_code and b.bill_id=p.bill_EntryNo 
+// {5} {8}
+//{6} ",
+//condition, condition1, Convert.ToInt32(HttpContext.Current.Session["Year"]), con, condition2, mode, condition3, mode1,condition4,isChequeCash);
+            string sqlBillPayment = string.Format(@"
+{6} ",
+condition, condition1, Convert.ToInt32(HttpContext.Current.Session["Year"]), con, condition2, mode, condition3, mode1, condition4, isChequeCash);
+
+            
+
+            DataTable dtpaymentReport1 = operation.GetTable4Command(sqlBillPayment);
+
+            HttpContext.Current.Session["dt"] = dtpaymentReport1;
+
+
+
+            DataView dv = dtpaymentReport1.DefaultView;
+            dv.Sort = "bill_id asc";
+            DataTable dtpaymentReport = dv.ToTable();
+
+            DataSet ds = new DataSet();
+            ds = new BillPayment();
+            double amt = 0.0;
+            int cunt = 0;
+            int cun1t = 0;
+            int cun11t = 0;
+            decimal totalpaid = 0;
+            decimal totalbalance = 0;
+            decimal totalgrand = 0;
+
+            if (dtpaymentReport.Rows.Count > 0)
+            {
+                HttpContext.Current.Session["dtPayment"] = dtpaymentReport;
+                foreach (DataRow row in dtpaymentReport.Rows)
+                {
+                    BusinessEntities business = new BusinessEntities();
+                    business.Bill_No = Convert.ToInt32(row["Bill_Id"]);
+                    business.CompanyExpense_Name = Convert.ToString(row["CompanyExpense_Name"]);
+                    business.Bill_Invoice_No = Convert.ToString(row["Bill Invoice No"]);
+                    business.CompanyAddress = Convert.ToString(row["CompanyExpense_Address"]);
+                    business.Particulars = Convert.ToString(row["Particulars"]);
+                    if (row["Bill Invoice No"] == row["Bill Invoice No"])
+                    {
+                        if (cun1t == 0)
+                        {
+                            cun1t += 1;
+                            business.AmountToPay = Convert.ToDouble(row["AmountToPay"]);
+                            amt = amt + Convert.ToDouble(row["AmountToPay"]);
+                        }
+                        cun1t += 1;
+                    }
+                    //business.Is_BillPaid_UnPaid = Convert.ToInt32(row["Is_BillPaid_UnPaid"]);
+                    if (Convert.ToInt32(row["Is_BillPaid_UnPaid"]) == 0)
+                        business.Is_BillPaid_UnPaid1 = "UnPaid";
+                    else
+                        business.Is_BillPaid_UnPaid1 = "Paid";
+
+
+                    //if (Convert.ToInt32(row["Is_cheque_cash"]) == 3)
+                    //    business.Email = "Cheque";
+                    //else
+                    //    business.Email = "Cash";
+                    //if (Convert.ToInt32(row["Is_cheque_cash"]) == 3)
+                    //    business.Rate = Convert.ToString(row["chequeno"]);
+                    //else
+                    //    business.Rate = "-";
+                    //if (Convert.ToInt32(row["Is_cheque_cash"]) == 3)
+                    //    business.Address = Convert.ToString(row["bankname"]);
+                    //else
+                    //    business.Address = "-";
+                    totalpaid = Convert.ToDecimal(Convert.ToDecimal(row["Cash_Amount"]) + Convert.ToDecimal(row["Cheque_Amount"]) + Convert.ToDecimal(row["Ecs_Amount"]));
+                    totalgrand = Convert.ToDecimal(row["AmountToPay"]);
+                    if (row["Bill Invoice No"] == row["Bill Invoice No"])
+                    {
+                        if (cun11t == 0)
+                        {
+                            if (cun11t == 0)
+                            {
+                                totalbalance = Convert.ToDecimal(Convert.ToDecimal(totalgrand) - Convert.ToDecimal(totalpaid));
+                                cun11t += 1;
+                            }
+                            else
+                            {
+                                totalbalance = Convert.ToDecimal(Convert.ToDecimal(totalbalance) - Convert.ToDecimal(totalpaid));
+                            }
+                        }
+                        else
+                        {
+                            totalbalance = Convert.ToDecimal(Convert.ToDecimal(totalbalance) - Convert.ToDecimal(totalpaid));
+                        }
+                    }
+                    business.totalbounce = Convert.ToDecimal(totalpaid);
+                    business.GrandBalance = Convert.ToDecimal(totalbalance);
+                 
+
+                    if (Convert.ToInt32(row["Is_cheque_cash"]) == 3)
+                        business.status1 = "Cheque";
+                    else if (Convert.ToInt32(row["Is_cheque_cash"]) == 5)
+                        business.status1 = "Ecs";
+                    else
+                        business.status1 = "Cash";
+                    if (Convert.ToInt32(row["Is_cheque_cash"]) == 3)
+                        business.result = Convert.ToString(row["chequeno"]);
+                    else
+                        business.result = "-";
+                    if (Convert.ToInt32(row["Is_cheque_cash"]) == 3)
+                        business.PERCENT = Convert.ToString(row["bankname"]);
+                    else
+                        business.PERCENT = "-";
+                    if (Convert.ToInt32(row["Is_cheque_cash"]) == 3)
+                        business.PNRStatus = Convert.ToString(row["AccountNo"]);
+                    else
+                        business.PNRStatus = "-";
+
+
+
+
+
+
+
+
+
+
+
+
+                    // business
+                    business.Expenditure_Type = Convert.ToString(row["Expenditure_Name"]);
+                    DateTime dt123 = new DateTime();
+                    if (Convert.ToInt32(row["Is_Cheque_Cash"]) == 3)
+                    {
+                        dt123 = Convert.ToDateTime(row["Cheque_Date"]);
+                    }
+                    else if (Convert.ToInt32(row["Is_Cheque_Cash"]) == 4)
+                    {
+                        dt123 = Convert.ToDateTime(row["Cash_Date"]);
+                    }
+                    else if (Convert.ToInt32(row["Is_Cheque_Cash"]) == 5)
+                    {
+                        dt123 = Convert.ToDateTime(row["Ecs_Date"]);
+                    }
+                    else
+                    {
+                        if (Convert.ToInt32(row["Is_BillPaid_UnPaid"]) == 0)
+                        {
+                            dt123 = Convert.ToDateTime(row["Created_On"]);
+                        }
+                        else
+                        {
+                        }
+                    }
+
+
+                    DateTime date1;
+                    string dateTimeString123 = dt123.ToString("MM/dd/yyyy");
+                    if (dateTimeString123 == "01/01/1900")
+                    {
+                        dateTimeString123 = Convert.ToString("-");
+                        business.CreatedDate = Convert.ToString(dateTimeString123);
+                    }
+                    else
+                    {
+                        dateTimeString123 = dt123.ToString("MM/dd/yyyy");
+                        if (dateTimeString123 != "null" && dateTimeString123 != "" && dateTimeString123 != "MM/dd/yyyy" && dateTimeString123 != null)
+                        {
+                            date1 = DateTime.ParseExact(dateTimeString123, "MM/dd/yyyy", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None);
+                            business.CreatedDate = Convert.ToString(date1.ToString("dd/MM/yyyy"));
+                        }
+                    }
+
+                    ilist.Add(business);
+                    try
+                    {
+                        //DataRow dr = ds.Tables["ProfessorLecDetails"].NewRow();
+                        DataRow dr1 = ds.Tables["Bill_All"].NewRow();
+                        dr1["Sr.No"] = cunt + 1;
+                        dr1["Bill_Id"] = Convert.ToInt32(row["Bill_Id"]);
+                        dr1["Billno"] = Convert.ToString(row["Bill Invoice No"]);
+                        DateTime dt = new DateTime();
+                        if (Convert.ToInt32(row["Is_Cheque_Cash"]) == 3)
+                        {
+                            dt = Convert.ToDateTime(row["Cheque_Date"]);
+                        }
+                        else if (Convert.ToInt32(row["Is_Cheque_Cash"]) == 4)
+                        {
+                            dt = Convert.ToDateTime(row["Cash_Date"]);
+                        }
+                        else if (Convert.ToInt32(row["Is_Cheque_Cash"]) == 5)
+                        {
+                            dt = Convert.ToDateTime(row["Ecs_Date"]);
+                        }
+                        else
+                        {
+                            if (Convert.ToInt32(row["Is_BillPaid_UnPaid"]) == 0)
+                            {
+                                dt = Convert.ToDateTime(row["Created_On"]);
+                            }
+                            else
+                            {
+                            }
+                        }
+                        DateTime date;
+                        // DateTime dateOnly = date1.Date;
+                        // dr1["Date"] = Convert.ToString(dt.ToString("d"));
+                        string dateTimeString = dt.ToString("MM/dd/yyyy");
+                        if (dateTimeString != "null" && dateTimeString != "" && dateTimeString != "MM/dd/yyyy" && dateTimeString != null)
+                        {
+                            date = DateTime.ParseExact(dateTimeString, "MM/dd/yyyy", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None);
+                            dr1["Date"] = Convert.ToString(date.ToString("dd/MM/yyyy"));
+                        }
+                        if (Convert.ToString(dr1["Date"]) == "01/01/1900")
+                        {
+                            dr1["Date"] = Convert.ToString("-");
+                        }
+                        else
+                        {
+                            dr1["Date"] = dr1["Date"];
+                        }
+                        // dr1["Date"] = DateTime.ParseExact(dateTimeString, "dd/MM/yyyy", null).ToString("MM/dd/yyyy");
+                        dr1["Particular"] = Convert.ToString(row["Particulars"]);
+                        dr1["Amount"] = Convert.ToString(row["AmountToPay"]);
+                        if (Convert.ToInt32(row["Is_BillPaid_UnPaid"]) == 0)
+                            dr1["Status"] = "UnPaid";
+                        else
+                            dr1["Status"] = "Paid";
+                        //Convert.ToInt32(row["Is_BillPaid_UnPaid"]);
+                        dr1["Exp_type"] = Convert.ToString(row["Expenditure_Name"]);
+                        // dr1["Total"] =
+                        dr1["Address"] = Convert.ToString(row["CompanyExpense_Address"]);
+                        dr1["Company_Name"] = Convert.ToString(row["CompanyExpense_Name"]);
+                        dr1["Mode of Payment"] = Convert.ToInt32(row["Is_cheque_cash"]) == 3 ? "Cheque" : "Cash";
+                        dr1["chequeno"] = Convert.ToInt32(row["Is_cheque_cash"]) == 3 ? Convert.ToString(row["chequeno"]) : "";
+                        dr1["bankname"] = Convert.ToInt32(row["Is_cheque_cash"]) == 3 ? Convert.ToString(row["bankname"]) : "";
+
+                        ds.Tables["Bill_All"].Rows.Add(dr1);
+                        //cunt++
+
+                        //dr["StartTime"] = Convert.ToString(row["StartTime"]);
+                        //dr["EndTime"] = Convert.ToString(row["EndTime"]);
+
+                        //ds.Tables["ProfessorLecDetails"].Rows.Add(dr);
+                        cunt++;
+                    }
+                    catch (Exception ex)
+                    { }
+
+                }
+                DataRow dr2 = ds.Tables["Total_Amount"].NewRow();
+                dr2["Total"] = Convert.ToString(amt);
+                ds.Tables["Total_Amount"].Rows.Add(dr2);
+
+            }
+
+            HttpContext.Current.Session["BillPaymnetReport_All"] = ds;
+            HttpContext.Current.Session["isChequeCash"] = isChequeCash;
+
+        }
+        catch (Exception ex)
+        {
+        }
+        return ilist;
+    }
+
+    [WebMethod]
+    public static List<BusinessEntities> GetBillPaymentDetailsExpenditure(string detailsummary, string startdate, string enddate, int companyCode, int expenditureCode, string CompanyName, string Expenditurename, string status, string isChequeCash, string collegeSchool, string bankname, Int32 bankcode)
+    {
+        OperationClass operation = new OperationClass();
+        List<BusinessEntities> ilist = new List<BusinessEntities>();
+        string condition = ""; string condition1 = ""; string con = ""; string condition2 = ""; string mode = "", mode1 = "";
+        string con1 = "";
+        string condition4 = "";
+        try
+        {
+            DateTime datestart = new DateTime();
+            DateTime dateend = new DateTime();
+
+            #region Condition
+            if (startdate != "" && enddate == "")
+            {
+
+                datestart = DateTime.ParseExact(startdate, "dd/MM/yyyy", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None);
+                startdate = datestart.ToString("MM/dd/yyyy");
+                con = con + " and  DATEDIFF(d,convert(varchar,b.created_on,101),'" + startdate + "')=0";
+
+            }
+            if (startdate != "" && enddate != "")
+            {
+
+                datestart = DateTime.ParseExact(startdate, "dd/MM/yyyy", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None);
+                startdate = datestart.ToString("MM/dd/yyyy");
+
+
+                dateend = DateTime.ParseExact(enddate, "dd/MM/yyyy", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None);
+                enddate = dateend.ToString("MM/dd/yyyy");
+
+
+                con = con + " and  (CASE WHEN p.Is_Cheque_Cash =3 THEN DATEDIFF(d,convert(varchar,p.Cheque_Date,101),'" + startdate + "') when p.Is_Cheque_Cash =4 then DATEDIFF(d,convert(varchar,p.Cash_Date,101),'" + startdate
+                    + "') ELSE DATEDIFF(d,convert(varchar,p.Ecs_Date,101),'" + startdate + "') end)<=0  and (CASE WHEN p.Is_Cheque_Cash =3 THEN DATEDIFF(d,convert(varchar,p.Cheque_Date,101),'" + enddate + "') when p.Is_Cheque_Cash =4 then  DATEDIFF(d,convert(varchar,p.Cash_Date,101),'" + enddate + "')  ELSE DATEDIFF(d,convert(varchar,p.Ecs_Date,101),'" + enddate + "') end)>=0";
+                con1 = con1 + " and  DATEDIFF(d,convert(varchar,b.created_on,101),'" + startdate + "')<=0 and DATEDIFF(d,convert(varchar,b.created_on,101),'" + enddate + "')>=0";
+            }
+
+            if (CompanyName != "")
+            {
+                if (CompanyName.ToLower() != "yyy")
+                {
+                    condition = "(select CompanyExpense_code from tblCompanyExpenseMaster where CompanyExpense_code=" + companyCode + " )";
+                }
+                else
+                {
+                    condition = "(select CompanyExpense_code from tblCompanyExpenseMaster)";
+                }
+            }
+            if (Expenditurename != "")
+            {
+                if (Expenditurename.ToLower() != "yyy")
+                {
+                    condition1 = "(select Expenditure_Code from tblExpendituremaster where Expenditure_Code=" + expenditureCode + ")";
+                }
+                else
+                {
+                    condition1 = "(select Expenditure_Code from tblExpendituremaster where Is_Cancel_Expenditure!=1 )";
+                }
+            }
+
+            if (bankname != "")
+            {
+                if (bankname.ToLower() != "yyy")
+                {
+                    condition4 = string.Format(@" and bank_code={0}", bankcode);
+                }
+                else
+                {
+                    condition4 = "";
+                }
+            }
+            if (status != "")
+            {
+                if (status.ToLower() != "yyy")
+                {
+                    int state = 0;
+                    if (status == "P" || status == "p")
+                        state = 1;
+                    else
+                        state = 0;
+
+                    condition2 = "(select is_billPaid_Unpaid from tblBillEntry where is_billPaid_Unpaid=" + state + ")";
+                }
+                else
+                {
+                    condition2 = "(select is_billPaid_Unpaid from tblBillEntry)";
+                }
+            }
+            if (isChequeCash != "")
+            {
+                if (isChequeCash != "2")
+                {
+                    mode = string.Format(@" and p.Is_Cheque_Cash={0}", isChequeCash);
+                }
+                else
+                {
+                    mode = "";
+                }
+            }
+            else
+            {
+                mode = "";
+            }
+
+            if (collegeSchool != "")
+            {
+                if (collegeSchool != "0")
+                {
+                    mode1 = string.Format(@" for_college_school={0} and", collegeSchool);
+                }
+                else
+                {
+                    mode1 = "";
+                }
+            }
+            else
+            {
+                mode1 = "";
+            }
+            #endregion
+
+            string condition3="";
+            if (isChequeCash == "" || isChequeCash.ToUpper() == "YYY" || isChequeCash == "2")
+            {
+
+                condition3 = string.Format(@"union all 
+select distinct CONVERT(int,b.Expenditure_Code) Expenditure_Code,upper(a.Expenditure_Name) Expenditure_Name,
+Cheque_Amount=0,Cash_Amount=0,Ecs_Amount=0,AmountToPay=0,
+b.Balance_Amount,
+b.Is_BillPaid_UnPaid
+
+from tblBillEntry b,tblCompanyExpenseMaster c,tblExpenditureMaster a,tblpaymententry p
+
+where {6}  c.CompanyExpense_code=b.Company_Expense_code  and
+a.expenditure_code=b.expenditure_code 
+and c.CompanyExpense_code in {0} and a.expenditure_code in {1} {3} 
+and Is_BillPaid_UnPaid=0 and b.company_expense_code=c.companyexpense_code and b.bill_id!=p.bill_EntryNo and  
+b.Bill_Invoice_No not in(select t.Bill_Invoice_No from tblpaymententry t where t.Bill_Invoice_No=b.Bill_Invoice_No ) {5}
+ {7}
+
+order by Expenditure_Name", condition, condition1, Convert.ToInt32(HttpContext.Current.Session["Year"]), con1, condition2, mode, mode1, condition4);
+
+//                condition3 = string.Format(@"union all 
+//select distinct CONVERT(int,b.Expenditure_Code) Expenditure_Code,upper(a.Expenditure_Name) Expenditure_Name,
+//Cheque_Amount=0,Cash_Amount=0,Ecs_Amount=0,AmountToPay=0,
+//balance_amount=(select SUM(AmountToPay) from tblBillEntry b1 where b1.expenditure_code=b.expenditure_code
+//and Is_BillPaid_UnPaid=0),
+//b.Is_BillPaid_UnPaid
+//from tblBillEntry b,tblCompanyExpenseMaster c,tblExpenditureMaster a,tblpaymententry p
+//where {6}  c.CompanyExpense_code=b.Company_Expense_code  and
+//a.expenditure_code=b.expenditure_code 
+//and c.CompanyExpense_code in {0} and a.expenditure_code in {1} {3} 
+//and Is_BillPaid_UnPaid=0 and b.company_expense_code=c.companyexpense_code and b.bill_id!=p.bill_EntryNo and  
+//b.Bill_Invoice_No not in(select t.Bill_Invoice_No from tblpaymententry t where t.Bill_Invoice_No=b.Bill_Invoice_No ) {5}
+//and p.Created_On=(select max(t1.Created_On) from tblpaymententry t1 where t1.bill_EntryNo=p.bill_EntryNo) {7}
+//group by a.Expenditure_Name,Is_BillPaid_UnPaid,b.Expenditure_Code
+//order by Expenditure_Name", condition, condition1, Convert.ToInt32(HttpContext.Current.Session["Year"]), con1, condition2, mode, mode1, condition4);
+
+            }
+            else
+            {
+                condition3 = "";
+            }
+
+
+            string sqlBillPayment = string.Format(@"select distinct CONVERT(int,b.Expenditure_Code) Expenditure_Code,upper(a.Expenditure_Name) 
+Expenditure_Name,
+sum(p.Cheque_Amount) Cheque_Amount,SUM(p.Cash_Amount) Cash_Amount,SUM(p.Ecs_Amount) Ecs_Amount,
+AmountToPay =(select SUM(AmountToPay) from tblBillEntry b1 where b1.Expenditure_Code=b.Expenditure_Code),
+balance_amount,
+b.Is_BillPaid_UnPaid
+from tblBillEntry b,tblCompanyExpenseMaster c,tblExpenditureMaster a,tblpaymententry p
+where {7}   
+c.CompanyExpense_code=b.Company_Expense_code and
+a.expenditure_code=b.expenditure_code 
+and b.is_billPaid_Unpaid in {4} and c.CompanyExpense_code in {0} 
+and a.expenditure_code in  {1} {3} 
+and b.company_expense_code=c.companyexpense_code and b.bill_id=p.bill_EntryNo 
+ {5} {8}
+group by a.Expenditure_Name,Is_BillPaid_UnPaid,b.Expenditure_Code,balance_amount
+{6} ",
+condition, condition1, Convert.ToInt32(HttpContext.Current.Session["Year"]), con, condition2, mode, condition3, mode1, condition4, isChequeCash);
+
+            DataTable dtpaymentReport1 = operation.GetTable4Command(sqlBillPayment);
+            HttpContext.Current.Session["dt"] = dtpaymentReport1;
+            DataView dv = dtpaymentReport1.DefaultView;
+            dv.Sort = "Expenditure_Name asc";
+            DataTable dtpaymentReport = dv.ToTable();
+
+
+            DataSet ds = new DataSet();
+            ds = new BillPayment();
+            double amt = 0.0;
+            decimal amt1 = 0m;
+            decimal amt2 = 0m;
+            decimal cheque = 0m;
+            decimal cash = 0m;
+            decimal ecs = 0m;
+            decimal bal = 0m;
+           decimal totalpaid = 0m;
+
+            int cunt = 0;
+
+            // 
+            DataTable dtmain = new DataTable();
+            if (dtpaymentReport1.Rows.Count>0)
+            {
+                dtmain.Columns.AddRange(
+                new DataColumn [] 
+               {
+                    new DataColumn("Expenditure_Code"),
+                    new DataColumn("Expenditure_Name"),
+                    new DataColumn("Cheque_Amount"),
+                    new DataColumn("Cash_Amount"),
+                    new DataColumn("Ecs_Amount"),
+                    new DataColumn("AmountToPay"),
+                    new DataColumn("balance_amount"),
+                    new DataColumn("Is_BillPaid_UnPaid")
+                });
+            }
+
+            DataView dv1 = new DataView(dtpaymentReport1);
+            DataTable dt = dv1.ToTable(true, "Expenditure_Code");
+
+            foreach(DataRow rows in dt.Rows)
+            {
+                DataView dvstudentwise = new DataView(dtpaymentReport1, "Expenditure_Code=" + Convert.ToString(rows["Expenditure_Code"]) + "", "Is_BillPaid_UnPaid", DataViewRowState.OriginalRows);
+                DataRow row = dtmain.NewRow();
+                decimal cheque1 = 0, cash1 = 0, ecs1 = 0, amount1 = 0, bal1 = 0;
+                foreach (DataRow rr in dvstudentwise.ToTable().Rows)
+                {
+                    row[0] = rr["Expenditure_Code"];
+                    row[1] = rr["Expenditure_Name"];
+                    row[2] = rr["Cheque_Amount"];
+                    row[3] = rr["Cash_Amount"];
+                    row[4] = rr["Ecs_Amount"];
+                    row[5] = rr["AmountToPay"];
+                    row[6] = rr["balance_amount"];
+                    //if (Convert.ToInt32(rr["Is_BillPaid_UnPaid"]) == 1)
+                    //{
+                    //    row[2] = rr["Cheque_Amount"];
+                    //    row[3] = rr["Cash_Amount"];
+                    //    row[4] = rr["Ecs_Amount"];
+                    //    row[5] = rr["AmountToPay"];
+                    //}
+                    //else
+                    //{
+                    //    row[6] = rr["balance_amount"];
+                    //}
+                    cheque1 += Convert.ToDecimal(rr["Cheque_Amount"] == DBNull.Value ? "0" : rr["Cheque_Amount"]);
+                    row[2] = cheque1;
+                    cash1 += Convert.ToDecimal(rr["Cash_Amount"] == DBNull.Value ? "0" : rr["Cash_Amount"]);
+                    row[3] = cash1;
+                    ecs1 += Convert.ToDecimal(rr["Ecs_Amount"] == DBNull.Value ? "0" : rr["Ecs_Amount"]);
+                    row[4] = ecs1;
+                    amount1 += Convert.ToDecimal(rr["AmountToPay"] == DBNull.Value ? "0" : rr["AmountToPay"]);
+                    row[5] = amount1;
+                    bal1 += Convert.ToDecimal(rr["balance_amount"] == DBNull.Value ? "0" : rr["balance_amount"]);
+                    row[6] = bal1;
+                    row[7] = rr["Is_BillPaid_UnPaid"];
+                }
+
+                dtmain.Rows.Add(row);
+            }
+
+            //
+
+            #region old
+            //if (dtpaymentReport.Rows.Count > 0)
+            //{
+            //    HttpContext.Current.Session["dtPayment"] = dtpaymentReport;
+            //    foreach (DataRow row in dtpaymentReport.Rows)
+            //    {
+            //        BusinessEntities business = new BusinessEntities();
+
+            //        //business.Bill_No = Convert.ToInt32(row["Bill_Id"]);
+            //        //business.CompanyExpense_Name = Convert.ToString(row["CompanyExpense_Name"]);
+            //        //business.Bill_Invoice_No = Convert.ToString(row["Bill Invoice No"]);
+            //        //business.CompanyAddress = Convert.ToString(row["CompanyExpense_Address"]);
+            //        //business.Particulars = Convert.ToString(row["Particulars"]);
+
+
+            //            business.AdmissionFee = Convert.ToDecimal(row["Cheque_Amount"]);
+            //            cheque = business.AdmissionFee;
+                    
+            //            business.PreviousTotalPaidFee = Convert.ToDecimal(row["Cash_Amount"]);
+            //            cash = business.PreviousTotalPaidFee;
+                    
+
+            //        amt1 = cheque + cash;
+            //        business.AmountToPay = Convert.ToDouble(amt1);
+            //        amt2 += amt1;
+            //        business.Is_BillPaid_UnPaid = Convert.ToInt32(row["Is_BillPaid_UnPaid"]);
+
+            //        if (Convert.ToInt32(row["Is_BillPaid_UnPaid"]) == 0)
+            //            business.Is_BillPaid_UnPaid1 = "UnPaid";
+            //        else
+            //            business.Is_BillPaid_UnPaid1 = "Paid";
+            //        business.Expenditure_Type = Convert.ToString(row["Expenditure_Name"]);
+            //        ilist.Add(business);
+
+            //        #region Download
+            //        try
+            //        {
+            //            DataRow dr1 = ds.Tables["Bill_All"].NewRow();
+            //            dr1["Sr.No"] = cunt + 1;
+            //            dr1["Exp_type"] = Convert.ToString(row["Expenditure_Name"]);
+            //            dr1["Amount"] = Convert.ToString(row["Cheque_Amount"]);
+            //            dr1["Bill_EntryNo"] = Convert.ToString(row["Cash_Amount"]);
+            //            dr1["Status"] = Convert.ToString(amt1);
+            //            dr1["chequeno"] = Convert.ToString(amt2);
+            //            ds.Tables["Bill_All"].Rows.Add(dr1);
+            //            cunt++;
+            //        }
+            //        catch (Exception ex)
+            //        { }
+            //        #endregion
+
+            //    }
+
+            //    //DataRow dr3 = ds.Tables["Total_Amount"].NewRow();
+            //    //dr3["Total"] = Convert.ToString(amt1);
+            //    //ds.Tables["Total_Amount"].Rows.Add(dr3);
+
+            //}
+            #endregion
+
+            #region New
+            if (dtmain.Rows.Count > 0)
+            {
+                HttpContext.Current.Session["dtPayment"] = dtmain;
+                foreach (DataRow row in dtmain.Rows)
+                {
+                    BusinessEntities business = new BusinessEntities();
+
+                    business.AdmissionFee = Convert.ToDecimal(row["Cheque_Amount"] == DBNull.Value ? "0" : row["Cheque_Amount"]);
+                    cheque = business.AdmissionFee;
+
+                    business.PreviousTotalPaidFee = Convert.ToDecimal(row["Cash_Amount"] == DBNull.Value ? "0" : row["Cash_Amount"]);
+                    cash = business.PreviousTotalPaidFee;
+
+                    business.TutionFee = Convert.ToDecimal(row["Ecs_Amount"] == DBNull.Value ? "0" : row["Ecs_Amount"]);
+                    ecs = business.TutionFee;
+
+                    if (Convert.ToString(row["balance_amount"]) == "")
+                    {
+                        decimal bal1 = 0m;
+                        business.totalbounce = bal1;
+                    }
+                    else 
+                    {
+                        business.totalbounce = Convert.ToDecimal(row["balance_amount"] == DBNull.Value ? "0" : row["balance_amount"]);
+                    }
+                    bal = business.totalbounce;
+                    totalpaid = cheque + cash + ecs;
+                    business.Busfee = Convert.ToDecimal(totalpaid);
+
+                    amt1 = cheque + cash + ecs + bal;
+                    business.AmountToPay = Convert.ToDouble(amt1);
+               
+                    amt2 += amt1;
+
+                    business.Bill_Invoice_No = Convert.ToString(row["balance_amount"]) == "" ? "0" : Convert.ToString(row["balance_amount"]);
+                    business.Is_BillPaid_UnPaid = Convert.ToInt32(row["Is_BillPaid_UnPaid"]);
+
+                    if (Convert.ToInt32(row["Is_BillPaid_UnPaid"]) == 0)
+                        business.Is_BillPaid_UnPaid1 = "UnPaid";
+                    else
+                        business.Is_BillPaid_UnPaid1 = "Paid";
+                    business.Expenditure_Type = Convert.ToString(row["Expenditure_Name"]);
+                    ilist.Add(business);
+
+                    #region Download
+                    try
+                    {
+                        DataRow dr1 = ds.Tables["Bill_All"].NewRow();
+                        dr1["Sr.No"] = cunt + 1;
+                        dr1["Exp_type"] = Convert.ToString(row["Expenditure_Name"]);
+                        dr1["Amount"] = Convert.ToString(row["Cheque_Amount"]);
+                        dr1["Bill_EntryNo"] = Convert.ToString(row["Cash_Amount"]);
+                        dr1["Billno"] = Convert.ToString(row["Ecs_Amount"]);
+                        dr1["Bill_Id"] = Convert.ToString(row["balance_Amount"]);
+                        dr1["Status"] = Convert.ToString(amt1);
+                        dr1["chequeno"] = Convert.ToString(amt2);
+                        ds.Tables["Bill_All"].Rows.Add(dr1);
+                        cunt++;
+                    }
+                    catch (Exception ex)
+                    { }
+                    #endregion
+
+                }
+            }
+            #endregion
+
+
+            HttpContext.Current.Session["BillPaymnetReport_All"] = ds;
+            HttpContext.Current.Session["isChequeCash"] = isChequeCash;
+
+        }
+        catch (Exception ex)
+        {
+        }
+        return ilist;
+    }
+
+    [WebMethod]
+    public static List<string> GetCompany_NamewithDetails()
+    {
+        List<string> ilist = new List<string>();
+        OperationClass opration = new OperationClass();
+        try
+        {
+            //    string selectstatment = string.Format(@"SELECT distinct CompanyExpense_Code,UPPER(CompanyExpense_Name) CompanyExpense_Name,UPPER(CompanyExpense_Address)CompanyExpense_Address,UPPER(Job_Of_Company)Job_Of_Company,CompanyExpense_PhoneNo,CompanyExpense_FaxNo,CompanyExpense_EmailID,UPPER(ServiceTax_RegNo)ServiceTax_RegNo,UPPER(Proprieter_Name)Proprieter_Name,UPPER(Proprieter_Address)Proprieter_Address,Proprieter_MobileNo,Proprieter_EmailID,Is_Cancel_Company FROM tblCompanyExpenseMaster where Acadamic_Year={0}", Convert.ToInt32(HttpContext.Current.Session["Year"]));
+
+            string selectstatment = string.Format(@"SELECT distinct CompanyExpense_Code,UPPER(CompanyExpense_Name) CompanyExpense_Name,UPPER(CompanyExpense_Address)CompanyExpense_Address,UPPER(Job_Of_Company)Job_Of_Company,CompanyExpense_PhoneNo,CompanyExpense_FaxNo,CompanyExpense_EmailID,UPPER(ServiceTax_RegNo)ServiceTax_RegNo,UPPER(Proprieter_Name)Proprieter_Name,UPPER(Proprieter_Address)Proprieter_Address,Proprieter_MobileNo,Proprieter_EmailID,Is_Cancel_Company FROM tblCompanyExpenseMaster ", Convert.ToInt32(HttpContext.Current.Session["Year"]));
+            DataTable dt = opration.GetTable4Command(selectstatment);
+            if (dt.Rows.Count > 0)
+            {
+                foreach (DataRow rows in dt.Rows)
+                    ilist.Add(Convert.ToString(rows["CompanyExpense_Code"]) + "|" +
+                        Convert.ToString(rows["CompanyExpense_Name"]) + "|" +
+                        Convert.ToString(rows["CompanyExpense_Address"]) + "|" +
+                        Convert.ToString(rows["Job_Of_Company"]) + "|" +
+                        Convert.ToString(rows["CompanyExpense_PhoneNo"]) + "|" +
+                        Convert.ToString(rows["CompanyExpense_FaxNo"]) + "|" +
+                        Convert.ToString(rows["CompanyExpense_EmailID"]) + "|" +
+                        Convert.ToString(rows["ServiceTax_RegNo"]) + "|" +
+                        Convert.ToString(rows["Proprieter_Name"]) + "|" +
+                        Convert.ToString(rows["Proprieter_Address"]) + "|" +
+                        Convert.ToString(rows["Proprieter_MobileNo"]) + "|" +
+                        Convert.ToString(rows["Proprieter_EmailID"]) + "|" +
+                        Convert.ToInt32(rows["Is_Cancel_Company"]));
+
+            }
+
+        }
+        catch (Exception ex)
+        {
+        }
+        return ilist;
+    }
+
+    [WebMethod]
+    public static List<string> GetExistingExpenditureDetails(string Expenditure_Name)
+    {
+        List<string> ilist = new List<string>();
+        OperationClass opration = new OperationClass();
+        try
+        {
+            //string sql = string.Format("select * from tblProfessordetails where lower(ltrim(rtrim(Professor_Name)))=lower(ltrim(rtrim('{0}'))) and Acadamic_Year={1}", Professor_Name, Convert.ToInt32(HttpContext.Current.Session["Year"]));
+            string sql = string.Format(@"select * from tblExpenditureMaster 
+where lower(ltrim(rtrim(Expenditure_Name))) like '{0}%'  and Is_Cancel_Expenditure!=1 ",
+Expenditure_Name, Convert.ToInt32(HttpContext.Current.Session["Year"]));
+
+            DataTable dt = opration.GetTable4Command(sql);
+            if (dt.Rows.Count > 0)
+            {
+                foreach (DataRow row in dt.Rows)
+                {
+                    ilist.Add(Convert.ToInt32(row["Expenditure_Code"]) + "|" +
+                        (Convert.ToString(row["Expenditure_Name"])).ToUpper() + "|" +
+                        Convert.ToString(row["Is_Cancel_Expenditure"]));
+
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+        }
+        return ilist;
+    }
+
+    [WebMethod]
+    public static List<string> getExpenditure()
+    {
+        List<string> ilist = new List<string>();
+        OperationClass opration = new OperationClass();
+        try
+        {
+
+            string sql = string.Format(@"select * from tblExpenditureMaster 
+where Is_Cancel_Expenditure!=1 order by Expenditure_Name",
+Convert.ToInt32(HttpContext.Current.Session["Year"]));
+
+            DataTable dt = opration.GetTable4Command(sql);
+            if (dt.Rows.Count > 0)
+            {
+                foreach (DataRow row in dt.Rows)
+                {
+                    ilist.Add(Convert.ToInt32(row["Expenditure_Code"]) + "|" +
+                        (Convert.ToString(row["Expenditure_Name"])).ToUpper() + "|" +
+                        Convert.ToString(row["Is_Cancel_Expenditure"]));
+
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+        }
+        return ilist;
+
+    }
+
+    [WebMethod]
+    public static List<string> getExpenditureOnChange(string Expenditure_Name)
+    {
+        List<string> ilist = new List<string>();
+        OperationClass opration = new OperationClass();
+        try
+        {
+
+            string sql = string.Format(@"select * from tblExpenditureMaster 
+where lower(ltrim(rtrim(Expenditure_Name))) = '{0}' and Is_Cancel_Expenditure!=1 order by Expenditure_Name",
+Expenditure_Name,
+Convert.ToInt32(HttpContext.Current.Session["Year"]));
+
+            DataTable dt = opration.GetTable4Command(sql);
+            if (dt.Rows.Count > 0)
+            {
+                foreach (DataRow row in dt.Rows)
+                {
+                    ilist.Add(Convert.ToInt32(row["Expenditure_Code"]) + "|" +
+                        (Convert.ToString(row["Expenditure_Name"])).ToUpper() + "|" +
+                        Convert.ToString(row["Is_Cancel_Expenditure"]));
+
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+        }
+        return ilist;
+
+    }
+
+    [WebMethod]
+    public static List<string> Getbankname(string bankname)
+    {
+        List<string> ilist = new List<string>();
+        
+        OperationClass opration = new OperationClass();
+        try
+        {
+
+            string sql = string.Format(@"select a.Id,a.BankName,b.AccountNo from TBL_ACCOUNTBANKLIST a,tbl_AccountBankAccount b
+where a.Id=b.BankId and  (ltrim(rtrim(BankName)) like '{0}%' or ltrim(rtrim(AccountNo)) like '{0}%')",
+bankname, Convert.ToInt32(HttpContext.Current.Session["Year"]));
+
+            DataTable dt = opration.GetTable4Command(sql);
+            if (dt.Rows.Count > 0)
+            {
+                foreach (DataRow row in dt.Rows)
+                {
+                    ilist.Add(Convert.ToInt32(row["Id"]) + "|" +
+                        Convert.ToString(row["BankName"]).ToUpper() + "|" +
+                        Convert.ToInt64(row["AccountNo"]));
+
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+        }
+        return ilist;
+
+    }
+
+    [WebMethod]
+    public static void ViewFile(string detailsummary,string Expenditurename, string CompanyName, string isChequeCash)
+    {
+        try
+        {
+            OperationClass operationclass = new OperationClass();
+            DataTable dt = (DataTable)HttpContext.Current.Session["dt"];
+            if (detailsummary=="1")
+            HttpContext.Current.Session["FileName"] = CreatePRNReport1_HTML(dt, "BillPaymentReport", "admission", Expenditurename,CompanyName,isChequeCash);
+            else
+            HttpContext.Current.Session["FileName"] = CreatePRNReport2_HTML(dt, "BillPaymentReport", "admission", Expenditurename, CompanyName, isChequeCash);
+        }
+        catch (Exception ex)
+        {
+            throw;
+        }
+    }
+
+    public static string CreatePRNReport1_HTML(DataTable dt, string FileName, string HeaderName, string Expenditurename, string CompanyName, string isChequeCash)
+    {
+
+        OperationClass operation = new OperationClass();
+        try
+        {
+            
+            string schoolName = string.Format(@"select upper(companyname) companyname from tblcompanymaster where isselected=1");
+            string name = operation.ExecuteScalar4Command(schoolName);
+            string schoolAddress = string.Format(@"select address from tblcompanymaster where isselected=1");
+            string address = operation.ExecuteScalar4Command(schoolAddress);
+            string YEARForThis = string.Format(@"select Acadmicyear from tblcompanymaster where isselected=1");
+            string AcadmicYear = operation.ExecuteScalar4Command(YEARForThis);
+            StringBuilder sb = new StringBuilder();
+
+
+
+            sb.Append("<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0 Transitional//EN\">");
+            sb.Append("<head>");
+            sb.Append("<style type='text/css'>  .outertabletoptd  { text-align: center; border: solid 1px; border-color:#000000; border-left:0; } ");
+            sb.Append(" .signborder { border:solid 1px; text-align: center; border-bottom:0; border-right:0;}");
+            sb.Append(" .rightborder  { border-right:solid 1px; text-align: center; }");
+            sb.Append(" .bottomborder  { border-bottom:solid 1px; text-align: center; }");
+            sb.Append(" .bottomtopborder  { border-bottom:solid 1px; border-top:solid 1px; text-align: center; }");
+            sb.Append(" .righttopborder  { border-top:solid 1px; border-right:solid 1px; text-align: center; }");
+            sb.Append(" .startborder  { border-top:solid 1px; border-right:0; text-align: center; border-left: }");
+            sb.Append(" .topborder  { border-top:solid 1px; text-align: center; }");
+            sb.Append(" .leftborder  { border-left:solid 1px; text-align: center; }");
+            sb.Append(" .lefttopborder  { border-left:solid 1px; border-top:solid 1px; text-align: center; }");
+            sb.Append(" .leftbottomborder  { border-left:solid 1px; border-bottom:solid 1px;  text-align: center; }");
+            sb.Append(" .leftbottomtopborder  { border-left:solid 1px; border-bottom:solid 1px; border-top:solid 1px;  text-align: center; }");
+            sb.Append(" .leftbottomrightborder  { border-left:solid 1px;border-right:solid 1px;border-top:solid 1px;  text-align: center; }");
+            sb.Append(" .zerorightborder  { border:solid 1px; }");
+            sb.Append("div { border-top:solid 1px; border-bottom:solid 1px;  }");
+            sb.Append("</style>");
+            sb.Append("</head>");
+
+            sb.Append("<div style='font-size:8.0pt; font-family:Calibri; border: solid 1px;'>");
+
+            sb.Append("<table cellSpacing='0' cellPadding='2' style='font-size:30.0pt; font-family:Lucida Fax; width:100%;'>");
+            sb.Append("<tr>");
+            sb.Append("<td rowspan='3' style='text-align:left; width:15%;' >");
+            sb.Append("<img style='width:90px;height:95px;' src=\"" + operation.MakeImageSrcData(HttpContext.Current.Server.MapPath("../Images/IRIS_LOGO.jpg")) + "\"/></td>");
+            sb.Append("<td style='font-family:Lucida Fax; font-size:14pt; text-align:center;'>" + name + "</td>");
+            sb.Append("</tr>");
+            sb.Append("<tr><td style='font-family:Lucida Fax; font-size:10pt; text-align:center;'  >" + address + "</td></tr>");
+            sb.Append("</table>");
+
+            sb.Append("<center><font size='5px';family='calibri'>" + AcadmicYear + ":LIST OF FAULTY / PENDING PRN STUDENTS</font></center>");
+
+            sb.Append("<div>");
+
+            sb.Append("<table cellSpacing='0' cellPadding='2' style='font-size:9.0pt; font-family:Calibri; width:100%;'>");
+            if (Expenditurename.ToUpper() != "YYY")
+            sb.Append("<tr><td colspan='12' style='height:40px; border-bottom:solid 1px;'><b>Expenditure Type: "+Expenditurename+"</b></td></tr>");
+            if (CompanyName.ToUpper() != "YYY")
+                sb.Append("<tr><td colspan='12' style='height:40px; border-bottom:solid 1px;'><b>Company Name: " + CompanyName + "</b></td></tr>");
+            sb.Append("<tr>");
+            sb.Append("<td style='width:2%;' class='rightborder'><b>Sr No.</b></td>");
+            sb.Append("<td style='width:5%;' class='rightborder' ><b>Bill Sr No.</b></td>");
+            if(CompanyName.ToUpper()=="YYY")
+            sb.Append("<td style='width:15%;' class='rightborder'><b>Company Name</b></td>");
+            sb.Append("<td style='width:5%;' class='rightborder'><b>Bill Invoice No</b></td>");
+            sb.Append("<td style='width:2%;' class='rightborder' ><b>Date</b></td>");
+            sb.Append("<td style='width:20%;' class='rightborder'><b>Particulars</b></td>");
+            sb.Append("<td style='width:5%;' class='rightborder'><b>Amount</b></td>");
+            sb.Append("<td style='width:2%;' class='rightborder'><b>Status</b></td>");
+            if(Expenditurename.ToUpper()=="YYY")
+            sb.Append("<td style='width:10%;' class='rightborder'><b>Expenditure Type</b></td>");
+            if(isChequeCash=="2")
+            sb.Append("<td style='width:2%;' class='rightborder'><b>Mode of Payment</b></td>");
+            sb.Append("<td style='width:2%;' class='rightborder'><b>Cheque No</b></td>");
+            sb.Append("<td style='width:10%;' class='rightborder'><b>Bank Name</b></td>");
+            sb.Append("<td style='width:10%;' class='rightborder'><b>Account No</b></td>");
+            sb.Append("</tr>");
+
+            int y, m = 36;
+            int os = 35;
+            string remark = "";
+            int count = 1;
+
+            DateTime dt1 = new DateTime();
+            DateTime date;
+            string date1 = "";
+            string dateTimeString = "";
+
+            for (y = 0; y < dt.Rows.Count; y++)
+            {
+                if (y >= os)
+                {
+                    if (y == os)
+                    {
+                        sb.Append("<div style='font-size:8.0pt; font-family:Calibri; border: solid 1px;'>");
+
+                        sb.Append("<table cellSpacing='0' cellPadding='2' style='font-size:30.0pt; font-family:Lucida Fax; width:100%;'>");
+                        sb.Append("<tr>");
+                        sb.Append("<td rowspan='3' style='text-align:left; width:15%;'>");
+                        sb.Append("<img style='width:90px;height:95px;' src=\"" + operation.MakeImageSrcData(HttpContext.Current.Server.MapPath("../Images/IRIS_LOGO.jpg")) + "\"/></td>");
+                        sb.Append("<td style='font-family:Lucida Fax; font-size:14pt; text-align:center;'>" + name + "</td>");
+                        sb.Append("</tr>");
+                        sb.Append("<tr><td style='font-family:Lucida Fax; font-size:10pt; text-align:center;'  >" + address + "</td></tr>");
+                        sb.Append("</table>");
+
+                        sb.Append("<center><font size='5px';family='calibri'>" + AcadmicYear + ":LIST OF FAULTY / PENDING PRN STUDENTS</font></center>");
+
+                        sb.Append("<div>");
+
+                        sb.Append("<table cellSpacing='0' cellPadding='2' style='font-size:9.0pt; font-family:Calibri; width:100%;'>");
+
+                        os = os + 35;
+                        sb.Append("<tr>");
+                        sb.Append("<td style='width:2%;' class='rightborder'><b>Sr No.</b></td>");
+                        sb.Append("<td style='width:5%;' class='rightborder' ><b>Bill Sr No.</b></td>");
+                        if(CompanyName.ToUpper()=="YYY")
+                        sb.Append("<td style='width:15%;' class='rightborder'><b>Company Name</b></td>");
+                        sb.Append("<td style='width:5%;' class='rightborder'><b>Bill Invoice No</b></td>");
+                        sb.Append("<td style='width:2%;' class='rightborder' ><b>Date</b></td>");
+                        sb.Append("<td style='width:20%;' class='rightborder'><b>Particulars</b></td>");
+                        sb.Append("<td style='width:5%;' class='rightborder'><b>Amount</b></td>");
+                        sb.Append("<td style='width:2%;' class='rightborder'><b>Status</b></td>");
+                        if(Expenditurename.ToUpper()=="YYY")
+                        sb.Append("<td style='width:10%;' class='rightborder'><b>Expenditure Type</b></td>");
+                        if (isChequeCash == "2")
+                        sb.Append("<td style='width:2%;' class='rightborder'><b>Mode of Payment</b></td>");
+                        sb.Append("<td style='width:2%;' class='rightborder'><b>Cheque No</b></td>");
+                        sb.Append("<td style='width:10%;' class='rightborder'><b>Bank Name</b></td>");
+                        sb.Append("<td style='width:10%;' class='rightborder'><b>Account No</b></td>");
+                        sb.Append("</tr>");
+
+                        sb.Append("<tr>");
+
+                        sb.Append("<td style='width:2%;text-align:center;' class='righttopborder'>" + count + "</td>");
+                        sb.Append("<td style='width:5%;text-align:center;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["Bill_Id"]) + "</td>");
+                        if(CompanyName.ToUpper()=="YYY")
+                        sb.Append("<td style='width:15%;text-align:left;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["CompanyExpense_Name"]) + "</td>");
+                        sb.Append("<td style='width:5%;text-align:left;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["Bill Invoice No"]) + "</td>");
+                        #region Date
+
+                        if (Convert.ToInt32(dt.Rows[y]["Is_Cheque_Cash"]) == 3)
+                        {
+                            dt1 = Convert.ToDateTime(dt.Rows[y]["Cheque_Date"]);
+                        }
+                        else if (Convert.ToInt32(dt.Rows[y]["Is_Cheque_Cash"]) == 4)
+                        {
+                            dt1 = Convert.ToDateTime(dt.Rows[y]["Cash_Date"]);
+                        }
+                        else if (Convert.ToInt32(dt.Rows[y]["Is_Cheque_Cash"]) == 5)
+                        {
+                            dt1 = Convert.ToDateTime(dt.Rows[y]["Ecs_Date"]);
+                        }
+                        else
+                        {
+                            if (Convert.ToInt32(dt.Rows[y]["Is_BillPaid_UnPaid"]) == 0)
+                            {
+                                dt1 = Convert.ToDateTime(dt.Rows[y]["Created_On"]);
+                            }
+                            else
+                            {
+                            }
+                        }
+
+                        dateTimeString = dt1.ToString("MM/dd/yyyy");
+                        if (dateTimeString != "null" && dateTimeString != "" && dateTimeString != "MM/dd/yyyy" && dateTimeString != null)
+                        {
+                            date = DateTime.ParseExact(dateTimeString, "MM/dd/yyyy", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None);
+                            date1 = Convert.ToString(date.ToString("dd/MM/yyyy"));
+                        }
+                        sb.Append("<td style='width:2%;text-align:center;' class='righttopborder'>" + date1 + "</td>");
+                        #endregion
+                        sb.Append("<td style='width:20%;text-align:left;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["Particulars"]) + "</td>");
+                        sb.Append("<td style='width:5%;text-align:right;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["AmountToPay"]) + "</td>");
+                        if (Convert.ToInt32(dt.Rows[y]["Is_BillPaid_UnPaid"]) == 0)
+                            sb.Append("<td style='width:2%;text-align:left;' class='righttopborder'>UnPaid</td>");
+                        else
+                            sb.Append("<td style='width:2%;text-align:left;' class='righttopborder'>Paid</td>");
+                        if(Expenditurename.ToUpper()=="YYY")
+                        sb.Append("<td style='width:10%;text-align:left;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["Expenditure_Name"]) + "</td>");
+                        if (isChequeCash == "2")
+                        {
+                            if (Convert.ToInt32(dt.Rows[y]["Is_cheque_cash"]) == 3)
+                                sb.Append("<td style='width:2%;text-align:left;' class='righttopborder'>Cheque</td>");
+                            else
+                                sb.Append("<td style='width:2%;text-align:left;' class='righttopborder'>Cash</td>");
+                        }
+                        if (Convert.ToString(dt.Rows[y]["chequeno"]) != "0")
+                        {
+                            sb.Append("<td style='width:2%;text-align:center;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["chequeno"]) + "</td>");
+                            sb.Append("<td style='width:10%;text-align:center;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["bankname"]) + "</td>");
+                            sb.Append("<td style='width:10%;text-align:center;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["AccountNo"]) + "</td>");
+                        }
+                        else
+                        {
+                            sb.Append("<td style='width:2%;text-align:center;' class='righttopborder'></td>");
+                            sb.Append("<td style='width:10%;text-align:center;' class='righttopborder'></td>");
+                            sb.Append("<td style='width:10%;text-align:center;' class='righttopborder'></td>");
+                        }
+
+                        sb.Append("</tr>");
+                        count++;
+                    }
+                    if ((y + 1) == dt.Rows.Count)
+                    {
+                        sb.Append("<tr>");
+
+                        sb.Append("<td style='width:2%;text-align:center;' class='righttopborder'>" + count + "</td>");
+                        sb.Append("<td style='width:5%;text-align:center;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["Bill_Id"]) + "</td>");
+                        if (CompanyName.ToUpper() == "YYY")
+                        sb.Append("<td style='width:15%;text-align:left;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["CompanyExpense_Name"]) + "</td>");
+                        sb.Append("<td style='width:5%;text-align:left;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["Bill Invoice No"]) + "</td>");
+                        #region Date
+
+                        if (Convert.ToInt32(dt.Rows[y]["Is_Cheque_Cash"]) == 3)
+                        {
+                            dt1 = Convert.ToDateTime(dt.Rows[y]["Cheque_Date"]);
+                        }
+                        else if (Convert.ToInt32(dt.Rows[y]["Is_Cheque_Cash"]) == 4)
+                        {
+                            dt1 = Convert.ToDateTime(dt.Rows[y]["Cash_Date"]);
+                        }
+                        else if (Convert.ToInt32(dt.Rows[y]["Is_Cheque_Cash"]) == 5)
+                        {
+                            dt1 = Convert.ToDateTime(dt.Rows[y]["Ecs_Date"]);
+                        }
+                        else
+                        {
+                            if (Convert.ToInt32(dt.Rows[y]["Is_BillPaid_UnPaid"]) == 0)
+                            {
+                                dt1 = Convert.ToDateTime(dt.Rows[y]["Created_On"]);
+                            }
+                            else
+                            {
+                            }
+                        }
+
+                        dateTimeString = dt1.ToString("MM/dd/yyyy");
+                        if (dateTimeString != "null" && dateTimeString != "" && dateTimeString != "MM/dd/yyyy" && dateTimeString != null)
+                        {
+                            date = DateTime.ParseExact(dateTimeString, "MM/dd/yyyy", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None);
+                            date1 = Convert.ToString(date.ToString("dd/MM/yyyy"));
+                        }
+                        sb.Append("<td style='width:2%;text-align:center;' class='righttopborder'>" + date1 + "</td>");
+                        #endregion
+                        sb.Append("<td style='width:20%;text-align:left;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["Particulars"]) + "</td>");
+                        sb.Append("<td style='width:5%;text-align:right;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["AmountToPay"]) + "</td>");
+                        if (Convert.ToInt32(dt.Rows[y]["Is_BillPaid_UnPaid"]) == 0)
+                            sb.Append("<td style='width:2%;text-align:left;' class='righttopborder'>UnPaid</td>");
+                        else
+                            sb.Append("<td style='width:2%;text-align:left;' class='righttopborder'>Paid</td>");
+                        if (Expenditurename.ToUpper() == "YYY")
+                            sb.Append("<td style='width:10%;text-align:left;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["Expenditure_Name"]) + "</td>");
+                        if (isChequeCash == "2")
+                        {
+                            if (Convert.ToInt32(dt.Rows[y]["Is_cheque_cash"]) == 3)
+                                sb.Append("<td style='width:2%;text-align:left;' class='righttopborder'>Cheque</td>");
+                            else
+                                sb.Append("<td style='width:2%;text-align:left;' class='righttopborder'>Cash</td>");
+                        }
+                        if (Convert.ToString(dt.Rows[y]["chequeno"]) != "0")
+                        {
+                            sb.Append("<td style='width:2%;text-align:center;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["chequeno"]) + "</td>");
+                            sb.Append("<td style='width:10%;text-align:center;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["bankname"]) + "</td>");
+                            sb.Append("<td style='width:10%;text-align:center;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["AccountNo"]) + "</td>");
+                        }
+                        else
+                        {
+                            sb.Append("<td style='width:2%;text-align:center;' class='righttopborder'></td>");
+                            sb.Append("<td style='width:10%;text-align:center;' class='righttopborder'></td>");
+                            sb.Append("<td style='width:10%;text-align:center;' class='righttopborder'></td>");
+                        }
+
+                        sb.Append("</tr>");
+                        count++;
+
+                    }
+                }
+                else
+                {
+                    sb.Append("<tr>");
+
+                    sb.Append("<td style='width:2%;text-align:center;' class='righttopborder'>" + count + "</td>");
+                    sb.Append("<td style='width:5%;text-align:center;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["Bill_Id"]) + "</td>");
+                    if (CompanyName.ToUpper() == "YYY")
+                    sb.Append("<td style='width:15%;text-align:left;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["CompanyExpense_Name"]) + "</td>");
+                    sb.Append("<td style='width:5%;text-align:left;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["Bill Invoice No"]) + "</td>");
+                    #region Date
+
+                    if (Convert.ToInt32(dt.Rows[y]["Is_Cheque_Cash"]) == 3)
+                    {
+                        dt1 = Convert.ToDateTime(dt.Rows[y]["Cheque_Date"]);
+                    }
+                    else if (Convert.ToInt32(dt.Rows[y]["Is_Cheque_Cash"]) == 4)
+                    {
+                        dt1 = Convert.ToDateTime(dt.Rows[y]["Cash_Date"]);
+                    }
+                    else if (Convert.ToInt32(dt.Rows[y]["Is_Cheque_Cash"]) == 5)
+                    {
+                        dt1 = Convert.ToDateTime(dt.Rows[y]["Ecs_Date"]);
+                    }
+                    else
+                    {
+                        if (Convert.ToInt32(dt.Rows[y]["Is_BillPaid_UnPaid"]) == 0)
+                        {
+                            dt1 = Convert.ToDateTime(dt.Rows[y]["Created_On"]);
+                        }
+                        else
+                        {
+                        }
+                    }
+
+                    dateTimeString = dt1.ToString("MM/dd/yyyy");
+                    if (dateTimeString != "null" && dateTimeString != "" && dateTimeString != "MM/dd/yyyy" && dateTimeString != null)
+                    {
+                        date = DateTime.ParseExact(dateTimeString, "MM/dd/yyyy", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None);
+                        date1 = Convert.ToString(date.ToString("dd/MM/yyyy"));
+                    }
+                    sb.Append("<td style='width:2%;text-align:center;' class='righttopborder'>" + date1 + "</td>");
+                    #endregion
+                    sb.Append("<td style='width:20%;text-align:left;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["Particulars"]) + "</td>");
+                    sb.Append("<td style='width:5%;text-align:right;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["AmountToPay"]) + "</td>");
+                    if (Convert.ToInt32(dt.Rows[y]["Is_BillPaid_UnPaid"]) == 0)
+                        sb.Append("<td style='width:2%;text-align:left;' class='righttopborder'>UnPaid</td>");
+                    else
+                        sb.Append("<td style='width:2%;text-align:left;' class='righttopborder'>Paid</td>");
+                    if(Expenditurename.ToUpper()=="YYY")
+                    sb.Append("<td style='width:10%;text-align:left;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["Expenditure_Name"]) + "</td>");
+                    if (isChequeCash == "2")
+                    {
+                        if (Convert.ToInt32(dt.Rows[y]["Is_cheque_cash"]) == 3)
+                            sb.Append("<td style='width:2%;text-align:left;' class='righttopborder'>Cheque</td>");
+                        else
+                            sb.Append("<td style='width:2%;text-align:left;' class='righttopborder'>Cash</td>");
+                    }
+                    if (Convert.ToString(dt.Rows[y]["chequeno"]) != "0")
+                    {
+                        sb.Append("<td style='width:2%;text-align:center;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["chequeno"]) + "</td>");
+                        sb.Append("<td style='width:10%;text-align:center;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["bankname"]) + "</td>");
+                        sb.Append("<td style='width:10%;text-align:center;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["AccountNo"]) + "</td>");
+                    }
+                    else
+                    {
+                        sb.Append("<td style='width:2%;text-align:center;' class='righttopborder'></td>");
+                        sb.Append("<td style='width:10%;text-align:center;' class='righttopborder'></td>");
+                        sb.Append("<td style='width:10%;text-align:center;' class='righttopborder'></td>");
+                    }
+
+                    sb.Append("</tr>");
+                    count++;
+                    if (os - (y + 1) == 0)
+                    {
+                        sb.Append("</table>");
+                        sb.Append("</div>");
+                        sb.Append("</div>");
+                        if (dt.Rows.Count > m)
+                            sb.Append("<p style='page-break-after:always'></p>");
+
+                    }
+                }
+            }
+
+            if (os - (y + 1) != 0)
+            {
+                sb.Append("</table>");
+                sb.Append("</div>");
+                sb.Append("</div>");
+            }
+            if (!Directory.Exists(HttpContext.Current.Server.MapPath("../reportfiles/")))
+                Directory.CreateDirectory(HttpContext.Current.Server.MapPath("../reportfiles/"));
+
+            FileInfo ff1 = new FileInfo(HttpContext.Current.Server.MapPath("../reportfiles/") + "/" + FileName + ".html");
+            if (ff1.Exists)
+                ff1.Delete();
+            StreamWriter sw = new StreamWriter(HttpContext.Current.Server.MapPath("../reportfiles/") + FileName + ".html", false);
+            {
+                sw.WriteLine(sb);
+                sw.Close();
+                sb = null;
+            }
+        }
+        catch (Exception m)
+        {
+
+        }
+        return FileName + ".html";
+    }
+
+    public static string CreatePRNReport2_HTML(DataTable dt, string FileName, string HeaderName, string Expenditurename, string CompanyName, string isChequeCash)
+    {
+
+        OperationClass operation = new OperationClass();
+        try
+        {
+            string schoolName = string.Format(@"select upper(companyname) companyname from tblcompanymaster where isselected=1");
+            string name = operation.ExecuteScalar4Command(schoolName);
+            string schoolAddress = string.Format(@"select address from tblcompanymaster where isselected=1");
+            string address = operation.ExecuteScalar4Command(schoolAddress);
+            string YEARForThis = string.Format(@"select Acadmicyear from tblcompanymaster where isselected=1");
+            string AcadmicYear = operation.ExecuteScalar4Command(YEARForThis);
+            
+            StringBuilder sb = new StringBuilder();
+
+
+
+            sb.Append("<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0 Transitional//EN\">");
+            sb.Append("<head>");
+            sb.Append("<style type='text/css'>  .outertabletoptd  { text-align: center; border: solid 1px; border-color:#000000; border-left:0; } ");
+            sb.Append(" .signborder { border:solid 1px; text-align: center; border-bottom:0; border-right:0;}");
+            sb.Append(" .rightborder  { border-right:solid 1px; text-align: center; }");
+            sb.Append(" .bottomborder  { border-bottom:solid 1px; text-align: center; }");
+            sb.Append(" .bottomtopborder  { border-bottom:solid 1px; border-top:solid 1px; text-align: center; }");
+            sb.Append(" .righttopborder  { border-top:solid 1px; border-right:solid 1px; text-align: center; }");
+            sb.Append(" .startborder  { border-top:solid 1px; border-right:0; text-align: center; border-left: }");
+            sb.Append(" .topborder  { border-top:solid 1px; text-align: center; }");
+            sb.Append(" .leftborder  { border-left:solid 1px; text-align: center; }");
+            sb.Append(" .lefttopborder  { border-left:solid 1px; border-top:solid 1px; text-align: center; }");
+            sb.Append(" .leftbottomborder  { border-left:solid 1px; border-bottom:solid 1px;  text-align: center; }");
+            sb.Append(" .leftbottomtopborder  { border-left:solid 1px; border-bottom:solid 1px; border-top:solid 1px;  text-align: center; }");
+            sb.Append(" .leftbottomrightborder  { border-left:solid 1px;border-right:solid 1px;border-top:solid 1px;  text-align: center; }");
+            sb.Append(" .zerorightborder  { border:solid 1px; }");
+            sb.Append("div { border-top:solid 1px; border-bottom:solid 1px;  }");
+            sb.Append("</style>");
+            sb.Append("</head>");
+
+            sb.Append("<div style='font-size:8.0pt; font-family:Calibri; border: solid 1px;'>");
+
+            sb.Append("<table cellSpacing='0' cellPadding='2' style='font-size:30.0pt; font-family:Lucida Fax; width:100%;'>");
+            sb.Append("<tr>");
+            sb.Append("<td rowspan='3' style='text-align:left; width:15%;' >");
+            sb.Append("<img style='width:90px;height:95px;' src=\"" + operation.MakeImageSrcData(HttpContext.Current.Server.MapPath("../Images/IRIS_LOGO.jpg")) + "\"/></td>");
+            sb.Append("<td style='font-family:Lucida Fax; font-size:14pt; text-align:center;'>" + name + "</td>");
+            sb.Append("</tr>");
+            sb.Append("<tr><td style='font-family:Lucida Fax; font-size:10pt; text-align:center;'  >" + address + "</td></tr>");
+            sb.Append("</table>");
+
+            sb.Append("<center><font size='5px';family='calibri'>" + AcadmicYear + ":LIST OF FAULTY / PENDING PRN STUDENTS</font></center>");
+
+            sb.Append("<div>");
+
+            sb.Append("<table cellSpacing='0' cellPadding='2' style='font-size:9.0pt; font-family:Calibri; width:100%;'>");
+            sb.Append("<tr>");
+            sb.Append("<td style='width:5%;' class='rightborder'><b>Sr No.</b></td>");
+            sb.Append("<td style='width:45%;' class='rightborder' ><b>Expenditure Name</b></td>");
+            sb.Append("<td style='width:10%;' class='rightborder'><b>Cash</b></td>");
+            sb.Append("<td style='width:10%;' class='rightborder' ><b>Cheque</b></td>");
+            sb.Append("<td style='width:10%;' class='rightborder'><b>Ecs</b></td>");
+            sb.Append("<td style='width:10%;' class='rightborder'><b>Balance</b></td>");
+            sb.Append("<td style='width:10%;' class='rightborder'><b>Amount</b></td>");
+            sb.Append("</tr>");
+
+            int y, m = 36;
+            int os = 35;
+            string remark = "";
+            int count = 1;
+
+            DateTime dt1 = new DateTime();
+            DateTime date;
+            string date1 = "";
+            string dateTimeString = "";
+
+            for (y = 0; y < dt.Rows.Count; y++)
+            {
+                if (y >= os)
+                {
+                    if (y == os)
+                    {
+                        sb.Append("<div style='font-size:8.0pt; font-family:Calibri; border: solid 1px;'>");
+
+                        sb.Append("<table cellSpacing='0' cellPadding='2' style='font-size:30.0pt; font-family:Lucida Fax; width:100%;'>");
+                        sb.Append("<tr>");
+                        sb.Append("<td rowspan='3' style='text-align:left; width:15%;'>");
+                        sb.Append("<img style='width:90px;height:95px;' src=\"" + operation.MakeImageSrcData(HttpContext.Current.Server.MapPath("../Images/IRIS_LOGO.jpg")) + "\"/></td>");
+                        sb.Append("<td style='font-family:Lucida Fax; font-size:14pt; text-align:center;'>" + name + "</td>");
+                        sb.Append("</tr>");
+                        sb.Append("<tr><td style='font-family:Lucida Fax; font-size:10pt; text-align:center;'  >" + address + "</td></tr>");
+                        sb.Append("</table>");
+
+                        sb.Append("<center><font size='5px';family='calibri'>" + AcadmicYear + ":LIST OF FAULTY / PENDING PRN STUDENTS</font></center>");
+
+                        sb.Append("<div>");
+
+                        sb.Append("<table cellSpacing='0' cellPadding='2' style='font-size:9.0pt; font-family:Calibri; width:100%;'>");
+
+                        os = os + 35;
+                        sb.Append("<tr>");
+                        sb.Append("<td style='width:5%;' class='rightborder'><b>Sr No.</b></td>");
+                        sb.Append("<td style='width:45%;' class='rightborder' ><b>Expenditure Name</b></td>");
+                        sb.Append("<td style='width:10%;' class='rightborder'><b>Cash</b></td>");
+                        sb.Append("<td style='width:10%;' class='rightborder' ><b>Cheque</b></td>");
+                        sb.Append("<td style='width:10%;' class='rightborder'><b>Ecs</b></td>");
+                        sb.Append("<td style='width:10%;' class='rightborder'><b>Balance</b></td>");
+                        sb.Append("<td style='width:10%;' class='rightborder'><b>Amount</b></td>");
+                        sb.Append("</tr>");
+
+                        sb.Append("<tr>");
+                        sb.Append("<td style='width:5%;text-align:center;' class='righttopborder'>" + count + "</td>");
+                        sb.Append("<td style='width:45%;text-align:left;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["Expenditure_Name"]) + "</td>");
+                        sb.Append("<td style='width:10%;text-align:right;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["Cash_Amount"]) + "</td>");
+                        sb.Append("<td style='width:10%;text-align:right;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["Cheque_Amount"]) + "</td>");
+                        sb.Append("<td style='width:10%;text-align:right;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["Ecs_Amount"]) + "</td>");
+                        sb.Append("<td style='width:10%;text-align:right;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["balance_amount"]) + "</td>");
+                        sb.Append("<td style='width:10%;text-align:right;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["AmountToPay"]) + "</td>");
+                        sb.Append("</tr>");
+                        count++;
+                    }
+                    if ((y + 1) == dt.Rows.Count)
+                    {
+                        sb.Append("<tr>");
+                        sb.Append("<td style='width:5%;text-align:center;' class='righttopborder'>" + count + "</td>");
+                        sb.Append("<td style='width:45%;text-align:left;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["Expenditure_Name"]) + "</td>");
+                        sb.Append("<td style='width:10%;text-align:right;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["Cash_Amount"]) + "</td>");
+                        sb.Append("<td style='width:10%;text-align:right;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["Cheque_Amount"]) + "</td>");
+                        sb.Append("<td style='width:10%;text-align:right;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["Ecs_Amount"]) + "</td>");
+                        sb.Append("<td style='width:10%;text-align:right;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["balance_amount"]) + "</td>");
+                        sb.Append("<td style='width:10%;text-align:right;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["AmountToPay"]) + "</td>");
+                        sb.Append("</tr>");
+                        count++;
+
+                    }
+                }
+                else
+                {
+                    sb.Append("<tr>");
+                    sb.Append("<td style='width:5%;text-align:center;' class='righttopborder'>" + count + "</td>");
+                    sb.Append("<td style='width:45%;text-align:left;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["Expenditure_Name"]) + "</td>");
+                    sb.Append("<td style='width:10%;text-align:right;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["Cash_Amount"]) + "</td>");
+                    sb.Append("<td style='width:10%;text-align:right;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["Cheque_Amount"]) + "</td>");
+                    sb.Append("<td style='width:10%;text-align:right;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["Ecs_Amount"]) + "</td>");
+                    sb.Append("<td style='width:10%;text-align:right;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["balance_amount"]) + "</td>");
+                    sb.Append("<td style='width:10%;text-align:right;' class='righttopborder'>" + Convert.ToString(dt.Rows[y]["AmountToPay"]) + "</td>");
+                    sb.Append("</tr>");
+                    count++;
+                    if (os - (y + 1) == 0)
+                    {
+                        sb.Append("</table>");
+                        sb.Append("</div>");
+                        sb.Append("</div>");
+                        if (dt.Rows.Count > m)
+                            sb.Append("<p style='page-break-after:always'></p>");
+
+                    }
+                }
+            }
+
+            if (os - (y + 1) != 0)
+            {
+                sb.Append("</table>");
+                sb.Append("</div>");
+                sb.Append("</div>");
+            }
+            if (!Directory.Exists(HttpContext.Current.Server.MapPath("../reportfiles/")))
+                Directory.CreateDirectory(HttpContext.Current.Server.MapPath("../reportfiles/"));
+
+            FileInfo ff1 = new FileInfo(HttpContext.Current.Server.MapPath("../reportfiles/") + "/" + FileName + ".html");
+            if (ff1.Exists)
+                ff1.Delete();
+            StreamWriter sw = new StreamWriter(HttpContext.Current.Server.MapPath("../reportfiles/") + FileName + ".html", false);
+            {
+                sw.WriteLine(sb);
+                sw.Close();
+                sb = null;
+            }
+        }
+        catch (Exception m)
+        {
+
+        }
+        return FileName + ".html";
+    }
+
+
+    //protected void Button1_Click(object sender, EventArgs e)
+    //{
+    //    Button1.Enabled = false;
+    //    ExportToWord(sender, e);
+    //}
+
+    //protected void ExportToWord(object sender, EventArgs e)
+    //{
+    //    Response.Cache.SetCacheability(HttpCacheability.NoCache);
+    //    HttpContext.Current.Request.Cookies.Clear();
+    //    DataTable dt = (DataTable)HttpContext.Current.Session["dt"];
+    //    if (dt.Rows.Count > 0)
+    //    {
+    //        HttpContext context = HttpContext.Current;
+    //        context.Response.Clear();
+    //        context.Response.ClearContent();
+    //        context.Response.ClearHeaders();
+    //        context.Response.Buffer = true;
+    //        context.Response.ContentType = "application/vnd.ms-excel";
+    //        context.Response.Write("<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0 Transitional//EN\">");
+    //        context.Response.AddHeader("content-disposition", "attachment;filename=Report_" + DateTime.Now + ".xls");
+    //        context.Response.ContentEncoding = Encoding.UTF8;
+    //        context.Response.Charset = "";
+
+    //        context.Response.Write("<font style='font-size:10.0pt; font-family:Calibri;'>");
+    //        context.Response.Write("<BR><BR><BR>");
+
+    //        OperationClass operation = new OperationClass();
+    //        string CollegeName = operation.ExecuteScalar4Command("select upper(CompanyName) from tblcompanymaster where Isselected=1");
+    //        //context.Response.Write("<div align='center'  style='width:100%;'><font size='7'>" + CollegeName + "</font></div>");
+    //        //context.Response.Write("<div style='width:100%;'><span style='align:right;'><font size='5'>Batch Code:" + dt.Rows[0]["batchcode"] + "</font></span>&emsp;&emsp;&emsp;&emsp;<span><font size='5'>Class:" + dt.Rows[0]["class"] + "</font></span>&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;<span style='align:left;'><font size='5'>Division:" + dt.Rows[0]["divison"] + "</font></span></div>");
+           
+           
+    //            context.Response.Write("<Td align='center'>");
+    //            context.Response.Write("<span style='font-size:12pt; font-family:algerian; align='center'>UPANAGAR SHIKHSHAN MANDAL</span><br/>");
+    //            context.Response.Write("<span style='font-size:16pt; font-family:Cooper Black; align='center'>NIGHT DEGREE COLLEGE</span>");
+
+    //            context.Response.Write("<tr><td align='center'><span style='font-size:11.0pt; font-family:Calibri; div align='center'><br/>GILDERLANE MUN. SCHOOL BLDG., BELASIS BRIDGE, OPP. RLY. STN.,<br/>MUMBAI CENTRAL, MUMBAI - 400008.");
+    //            context.Response.Write("&nbsp;&nbsp;&nbsp;TEL NO.: 23088333</span></Td>");
+    //            context.Response.Write("</Td></Tr></TABLE>");
+    //            context.Response.Write("</header>");
+          
+
+
+    //        Hashtable htEmpInformaiton = (Hashtable)HttpContext.Current.Session["BatchFor"];
+    //        if (HttpContext.Current.Session["BatchFor"] != null)
+    //        {
+    //            context.Response.Write("<tr style='border:0'><td colspan='26'style='border-right:0px;'>"); context.Response.Write("<div align='left' style='width:4  0%;'><font size='3px'><b>" + htEmpInformaiton["BatchFor"].ToString() + "</b><b> Div:" + htEmpInformaiton["div"].ToString() + "</b> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>" + htEmpInformaiton["MONTH"].ToString() + "</b></font></div>");
+    //        }
+
+    //        context.Response.Write("<Table border='1' bgColor='#ffffff' borderColor='#000000' cellSpacing='0' cellPadding='0' style='font-size:10.0pt; font-family:Calibri; background:white;'> <TR>");
+
+    //        int coulumncount = 0;
+    //        if (dt.Rows.Count <= 65536)
+    //        {
+
+    //            DataTable dtmain = new DataTable();
+
+    //            dtmain.Columns.Add("Bill_Id", typeof(string));
+    //            dtmain.Columns.Add("companyexpense_name", typeof(string));
+    //            dtmain.Columns.Add("bill invoice number", typeof(string));
+    //            dtmain.Columns.Add("amounttopay", typeof(string));
+    //            dtmain.Columns.Add("is_billpaid_unpaid", typeof(string));
+    //            dtmain.Columns.Add("Expenditure_name", typeof(string));
+
+    //            for (int i = 0; i < dt.Rows.Count; i++)
+    //            {
+    //                dtmain.Rows.Add(Convert.ToString(dt.Rows[i]["Bill_Id"]),
+    //                Convert.ToString(dt.Rows[i]["companyexpense_name"]),
+    //                Convert.ToString(dt.Rows[i]["bill invoice no"]),
+    //                Convert.ToString(dt.Rows[i]["amounttopay"]),
+    //                Convert.ToString(dt.Rows[i]["is_billpaid_unpaid"]),
+    //                Convert.ToString(dt.Rows[i]["Expenditure_name"]));
+    //            }
+
+
+    //            if (Convert.ToString(Request.QueryString["column"]) != "")
+    //                coulumncount = dtmain.Columns.Count - Convert.ToInt32(Request.QueryString["column"]);
+    //            else
+    //                coulumncount = dtmain.Columns.Count;
+    //            for (int z = 0; z < coulumncount; z++)
+    //            {
+
+    //                context.Response.Write("<Td>");
+
+    //                context.Response.Write("<B>");
+    //                context.Response.Write(dtmain.Columns[z].ColumnName);
+    //                context.Response.Write("</B>");
+    //                context.Response.Write("</Td>");
+    //            }
+    //            context.Response.Write("</TR>");
+
+    //            foreach (DataRow row in dtmain.Rows)
+    //            {
+
+    //                context.Response.Write("<TR>");
+    //                for (int i = 0; i <= coulumncount - 1; i++)
+    //                {
+    //                    context.Response.Write("<Td>");
+    //                    context.Response.Write(row[i].ToString());
+    //                    context.Response.Write("</Td>");
+    //                }
+    //                context.Response.Write("</TR>");
+    //            }
+    //        }
+    //        context.Response.Write("</Table>");
+    //        context.Response.Write("</font>");
+    //        context.Response.Flush();
+    //        context.Response.End();
+    //    }
+    //}
+
+}

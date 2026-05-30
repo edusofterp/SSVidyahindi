@@ -1,0 +1,199 @@
+
+Mail Error: Unable to send to all recipients. - 20/03/2026 10:46:15 am
+Error occurred at 20/03/2026 10:46:12 am
+
+Message: The file '/Mobile_Features/HomeWorkEntry.aspx' does not exist.
+
+URL:http://localhost:1588/Mobile_Features/HomeWorkEntry
+Mail Error: Unable to send to all recipients. - 20/03/2026 1:53:48 pm
+Error occurred at 20/03/2026 1:53:45 pm
+
+Message: The file '/Transport/StudentRegisterforBusEntry.aspx' does not exist.
+
+URL:http://localhost:1588/Transport/StudentRegisterforBusEntry
+Mail Error: Unable to send to all recipients. - 20/03/2026 1:56:24 pm
+Error occurred at 20/03/2026 1:56:10 pm
+
+Message: The file '/Mobile_Features/HomeWorkEntry.aspx' does not exist.
+
+URL:http://localhost:1588/Mobile_Features/HomeWorkEntry
+Mail Error: Unable to send to all recipients. - 20/03/2026 1:57:12 pm
+Error occurred at 20/03/2026 1:57:10 pm
+
+Message: The file '/Registration/HostelRegistration.aspx' does not exist.
+
+URL:http://localhost:1588/Registration/HostelRegistration
+Mail Error: Unable to send to all recipients. - 20/03/2026 1:57:14 pm
+Error occurred at 20/03/2026 1:57:13 pm
+
+Message: The file '/Entry/LongAbsentStudentReport.aspx' does not exist.
+
+URL:http://localhost:1588/Entry/LongAbsentStudentReport
+Mail Error: Unable to send to all recipients. - 20/03/2026 1:57:22 pm
+Error occurred at 20/03/2026 1:57:20 pm
+
+Message: The file '/Mobile_Features/ShowResult.aspx' does not exist.
+
+URL:http://localhost:1588/Mobile_Features/ShowResult
+Mail Error: Unable to send to all recipients. - 20/03/2026 1:57:25 pm
+Error occurred at 20/03/2026 1:57:23 pm
+
+Message: The file '/CLASS_TT/subject_master.aspx' does not exist.
+
+URL:http://localhost:1588/CLASS_TT/subject_master
+Mail Error: Unable to send to all recipients. - 20/03/2026 1:57:28 pm
+Error occurred at 20/03/2026 1:57:26 pm
+
+Message: The file '/reports/FeerefundReport.aspx' does not exist.
+
+URL:http://localhost:1588/reports/FeerefundReport
+Mail Error: Unable to send to all recipients. - 20/03/2026 1:58:41 pm
+Error occurred at 20/03/2026 1:58:39 pm
+
+Message: The file '/Mobile_Features/HomeWorkEntry.aspx' does not exist.
+
+URL:http://localhost:1588/Mobile_Features/HomeWorkEntry.aspx
+Mail Error: Unable to send to all recipients. - 20/03/2026 1:59:03 pm
+Error occurred at 20/03/2026 1:59:01 pm
+
+Message: Object reference not set to an instance of an object.
+
+URL:http://localhost:1588/Home/Hompg.aspx
+Mail Error: Unable to send to all recipients. - 20/03/2026 1:59:53 pm
+Error occurred at 20/03/2026 1:59:33 pm
+
+Message: The file '/Mobile_Features/HomeWorkEntry.aspx' does not exist.
+
+URL:http://localhost:1588/Mobile_Features/HomeWorkEntry.aspx
+Mail Error: Unable to send to all recipients. - 20/03/2026 2:09:34 pm
+Error occurred at 20/03/2026 2:08:04 pm
+
+Message: Object reference not set to an instance of an object.
+
+URL:http://localhost:1588/Home/Hompg.aspx
+Mail Error: Unable to send to all recipients. - 20/03/2026 2:18:34 pm
+Error occurred at 20/03/2026 2:18:32 pm
+
+Message: The file '/Transport/StudentRegisterforBusEntry.aspx' does not exist.
+
+URL:http://localhost:1588/Transport/StudentRegisterforBusEntry
+Mail Error: Unable to send to all recipients. - 20/03/2026 2:20:58 pm
+Error occurred at 20/03/2026 2:20:56 pm
+
+Message: The file '/Mobile_Features/HomeWorkEntry.aspx' does not exist.
+
+URL:http://localhost:1588/Mobile_Features/HomeWorkEntry
+Mail Error: Unable to send to all recipients. - 20/03/2026 2:21:05 pm
+Error occurred at 20/03/2026 2:21:04 pm
+
+Message: The file '/Registration/HostelRegistration.aspx' does not exist.
+
+URL:http://localhost:1588/Registration/HostelRegistration
+Mail Error: Unable to send to all recipients. - 20/03/2026 2:21:08 pm
+Error occurred at 20/03/2026 2:21:07 pm
+
+Message: The file '/Entry/LongAbsentStudentReport.aspx' does not exist.
+
+URL:http://localhost:1588/Entry/LongAbsentStudentReport
+Mail Error: Unable to send to all recipients. - 20/03/2026 2:21:28 pm
+Error occurred at 20/03/2026 2:21:26 pm
+
+Message: The file '/Mobile_Features/ShowResult.aspx' does not exist.
+
+URL:http://localhost:1588/Mobile_Features/ShowResult
+Mail Error: Unable to send to all recipients. - 20/03/2026 2:21:30 pm
+Error occurred at 20/03/2026 2:21:28 pm
+
+Message: The file '/CLASS_TT/subject_master.aspx' does not exist.
+
+URL:http://localhost:1588/CLASS_TT/subject_master
+Mail Error: Unable to send to all recipients. - 20/03/2026 2:21:31 pm
+Error occurred at 20/03/2026 2:21:30 pm
+
+Message: The file '/reports/FeerefundReport.aspx' does not exist.
+
+URL:http://localhost:1588/reports/FeerefundReport
+Mail Error: Unable to send to all recipients. - 20/03/2026 2:21:35 pm
+Error occurred at 20/03/2026 2:21:33 pm
+
+Message: The file '/Reports/castelist.aspx' does not exist.
+
+URL:http://localhost:1588/Reports/castelist
+Mail Error: Unable to send to all recipients. - 20/03/2026 2:21:40 pm
+Error occurred at 20/03/2026 2:21:35 pm
+
+Message: The file '/Entry/StudentUIDNO.aspx' does not exist.
+
+URL:http://localhost:1588/Entry/StudentUIDNO
+Mail Error: Unable to send to all recipients. - 20/03/2026 2:21:42 pm
+Error occurred at 20/03/2026 2:21:41 pm
+
+Message: The file '/Entry/HostelFeeEntry.aspx' does not exist.
+
+URL:http://localhost:1588/Entry/HostelFeeEntry
+Mail Error: Unable to send to all recipients. - 20/03/2026 2:21:45 pm
+Error occurred at 20/03/2026 2:21:43 pm
+
+Message: The file '/Account/ClientReport.aspx' does not exist.
+
+URL:http://localhost:1588/Account/ClientReport
+Mail Error: Unable to send to all recipients. - 20/03/2026 2:21:47 pm
+Error occurred at 20/03/2026 2:21:45 pm
+
+Message: The file '/Entry/NameAsPerAdhaarCard.aspx' does not exist.
+
+URL:http://localhost:1588/Entry/NameAsPerAdhaarCard
+Mail Error: Unable to send to all recipients. - 20/03/2026 2:21:48 pm
+Error occurred at 20/03/2026 2:21:47 pm
+
+Message: The file '/Account/DailyAmountReport.aspx' does not exist.
+
+URL:http://localhost:1588/Account/DailyAmountReport
+Mail Error: Unable to send to all recipients. - 20/03/2026 2:21:50 pm
+Error occurred at 20/03/2026 2:21:48 pm
+
+Message: The file '/Account/PaymentSummaryReport.aspx' does not exist.
+
+URL:http://localhost:1588/Account/PaymentSummaryReport
+Mail Error: Unable to send to all recipients. - 20/03/2026 2:21:52 pm
+Error occurred at 20/03/2026 2:21:50 pm
+
+Message: The file '/Reports/studentPrintLabel.aspx' does not exist.
+
+URL:http://localhost:1588/Reports/studentPrintLabel
+Mail Error: Unable to send to all recipients. - 20/03/2026 5:21:45 pm
+Error occurred at 20/03/2026 5:21:43 pm
+
+Message: Object reference not set to an instance of an object.
+
+URL:http://localhost:1588/GoodsManagement/computerPartsEntry.aspx
+Mail Error: Unable to send to all recipients. - 20/03/2026 5:22:34 pm
+Error occurred at 20/03/2026 5:22:32 pm
+
+Message: The file '/fgfdgf/Hompg.aspx' does not exist.
+
+URL:http://localhost:1588/fgfdgf/Hompg.aspx
+Mail Error: A call to SSPI failed, see inner exception. - 31/03/2026 9:15:52 am
+Error occurred at 31/03/2026 9:15:50 am
+
+Message: The file '/Transport/StudentRegisterforBusEntry.aspx' does not exist.
+
+URL:http://localhost:1588/Transport/StudentRegisterforBusEntry
+Mail Error: A call to SSPI failed, see inner exception. - 31/03/2026 9:18:19 am
+Error occurred at 31/03/2026 9:18:17 am
+
+Message: The file '/Registration/HostelRegistration.aspx' does not exist.
+
+URL:http://localhost:1588/Registration/HostelRegistration
+Mail Error: A call to SSPI failed, see inner exception. - 31/03/2026 9:18:20 am
+Error occurred at 31/03/2026 9:18:19 am
+
+Message: The file '/Entry/LongAbsentStudentReport.aspx' does not exist.
+
+URL:http://localhost:1588/Entry/LongAbsentStudentReport
+Mail Error: A call to SSPI failed, see inner exception. - 31/03/2026 9:51:59 am
+Error occurred at 31/03/2026 9:51:57 am
+
+Message: The file '/Reports/castelist.aspx' does not exist.
+
+URL:http://localhost:1588/Reports/castelist.aspx

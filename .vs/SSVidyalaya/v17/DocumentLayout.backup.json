@@ -1,0 +1,105 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\Sanket\\Desktop\\SSVidya\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{505BD616-C2A3-46BC-99ED-18088F788A2F}|C:\\Users\\Sanket\\Desktop\\SSVidya|C:\\Users\\Sanket\\Desktop\\SSVidya\\frmlogin.aspx||{57312C73-6202-49E9-B1E1-40EA1A6DC1F6}",
+      "RelativeMoniker": "D:0:0:{505BD616-C2A3-46BC-99ED-18088F788A2F}|C:\\Users\\Sanket\\Desktop\\SSVidya|solutionrelative:frmlogin.aspx||{57312C73-6202-49E9-B1E1-40EA1A6DC1F6}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{505BD616-C2A3-46BC-99ED-18088F788A2F}|C:\\Users\\Sanket\\Desktop\\SSVidya|c:\\users\\sanket\\desktop\\ssvidya\\document\\leavingcertificate.aspx.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{505BD616-C2A3-46BC-99ED-18088F788A2F}|C:\\Users\\Sanket\\Desktop\\SSVidya|solutionrelative:document\\leavingcertificate.aspx.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{505BD616-C2A3-46BC-99ED-18088F788A2F}|C:\\Users\\Sanket\\Desktop\\SSVidya|C:\\Users\\Sanket\\Desktop\\SSVidya\\masterpage\\masterpage.master||{B30AFBFF-D992-43B7-B62D-2642580A2883}",
+      "RelativeMoniker": "D:0:0:{505BD616-C2A3-46BC-99ED-18088F788A2F}|C:\\Users\\Sanket\\Desktop\\SSVidya|solutionrelative:masterpage\\masterpage.master||{B30AFBFF-D992-43B7-B62D-2642580A2883}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{505BD616-C2A3-46BC-99ED-18088F788A2F}|C:\\Users\\Sanket\\Desktop\\SSVidya|C:\\Users\\Sanket\\Desktop\\SSVidya\\master\\remarksforlc.aspx.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{505BD616-C2A3-46BC-99ED-18088F788A2F}|C:\\Users\\Sanket\\Desktop\\SSVidya|solutionrelative:master\\remarksforlc.aspx.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{505BD616-C2A3-46BC-99ED-18088F788A2F}|C:\\Users\\Sanket\\Desktop\\SSVidya|C:\\Users\\Sanket\\Desktop\\SSVidya\\master\\studentsmaster.aspx.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{505BD616-C2A3-46BC-99ED-18088F788A2F}|C:\\Users\\Sanket\\Desktop\\SSVidya|solutionrelative:master\\studentsmaster.aspx.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "frmLogin.aspx",
+              "DocumentMoniker": "C:\\Users\\Sanket\\Desktop\\SSVidya\\frmLogin.aspx",
+              "RelativeDocumentMoniker": "frmLogin.aspx",
+              "ToolTip": "C:\\Users\\Sanket\\Desktop\\SSVidya\\frmLogin.aspx",
+              "RelativeToolTip": "frmLogin.aspx",
+              "LogicalView": "7651a703-06e5-11d1-8ebd-00a0c90f26ea",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000195|",
+              "WhenOpened": "2025-05-14T06:33:28.051Z",
+              "IsPinned": true,
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "LeavingCertificate.aspx.cs",
+              "DocumentMoniker": "C:\\Users\\Sanket\\Desktop\\SSVidya\\Document\\LeavingCertificate.aspx.cs",
+              "RelativeDocumentMoniker": "Document\\LeavingCertificate.aspx.cs",
+              "ToolTip": "C:\\Users\\Sanket\\Desktop\\SSVidya\\Document\\LeavingCertificate.aspx.cs",
+              "RelativeToolTip": "Document\\LeavingCertificate.aspx.cs",
+              "ViewState": "AgIAANQHAAAAAAAAAAAowAAIAAAkAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-05-14T12:31:07.797Z",
+              "IsPinned": true,
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "RemarksForLC.aspx.cs",
+              "DocumentMoniker": "C:\\Users\\Sanket\\Desktop\\SSVidya\\Master\\RemarksForLC.aspx.cs",
+              "RelativeDocumentMoniker": "Master\\RemarksForLC.aspx.cs",
+              "ToolTip": "C:\\Users\\Sanket\\Desktop\\SSVidya\\Master\\RemarksForLC.aspx.cs",
+              "RelativeToolTip": "Master\\RemarksForLC.aspx.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAAoAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-05-15T08:01:09.634Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "StudentsMaster.aspx.cs",
+              "DocumentMoniker": "C:\\Users\\Sanket\\Desktop\\SSVidya\\Master\\StudentsMaster.aspx.cs",
+              "RelativeDocumentMoniker": "Master\\StudentsMaster.aspx.cs",
+              "ToolTip": "C:\\Users\\Sanket\\Desktop\\SSVidya\\Master\\StudentsMaster.aspx.cs",
+              "RelativeToolTip": "Master\\StudentsMaster.aspx.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABgAAAAqAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-05-15T05:57:22.672Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "MasterPage.master",
+              "DocumentMoniker": "C:\\Users\\Sanket\\Desktop\\SSVidya\\MasterPage\\MasterPage.master",
+              "RelativeDocumentMoniker": "MasterPage\\MasterPage.master",
+              "ToolTip": "C:\\Users\\Sanket\\Desktop\\SSVidya\\MasterPage\\MasterPage.master",
+              "RelativeToolTip": "MasterPage\\MasterPage.master",
+              "LogicalView": "7651a703-06e5-11d1-8ebd-00a0c90f26ea",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000195|",
+              "WhenOpened": "2025-05-15T06:08:15.467Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

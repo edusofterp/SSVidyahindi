@@ -1,0 +1,41 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.34301.259
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{E24C65DC-7377-472B-9ABA-BC803B73C61A}") = "SacredSchool28102018(primary)", ".", "{505BD616-C2A3-46BC-99ED-18088F788A2F}"
+	ProjectSection(WebsiteProperties) = preProject
+		TargetFrameworkMoniker = ".NETFramework,Version%3Dv4.7.2"
+		Debug.AspNetCompiler.VirtualPath = "/irisnew28092018"
+		Debug.AspNetCompiler.PhysicalPath = "..\SacredSchool24072023\"
+		Debug.AspNetCompiler.TargetPath = "PrecompiledWeb\irisnew28092018\"
+		Debug.AspNetCompiler.Updateable = "true"
+		Debug.AspNetCompiler.ForceOverwrite = "true"
+		Debug.AspNetCompiler.FixedNames = "false"
+		Debug.AspNetCompiler.Debug = "True"
+		Release.AspNetCompiler.VirtualPath = "/irisnew28092018"
+		Release.AspNetCompiler.PhysicalPath = "..\SacredSchool24072023\"
+		Release.AspNetCompiler.TargetPath = "PrecompiledWeb\irisnew28092018\"
+		Release.AspNetCompiler.Updateable = "true"
+		Release.AspNetCompiler.ForceOverwrite = "true"
+		Release.AspNetCompiler.FixedNames = "false"
+		Release.AspNetCompiler.Debug = "False"
+		VWDPort = "1588"
+		SlnRelativePath = "..\SacredSchool24072023\"
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{505BD616-C2A3-46BC-99ED-18088F788A2F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{505BD616-C2A3-46BC-99ED-18088F788A2F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {CEA9E9A2-AFB7-476F-8B21-077C678B1B3D}
+	EndGlobalSection
+EndGlobal

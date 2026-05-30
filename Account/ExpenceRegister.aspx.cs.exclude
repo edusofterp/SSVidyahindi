@@ -1,0 +1,235 @@
+﻿using System;
+using System.Collections;
+using System.Configuration;
+using System.Data;
+using System.Linq;
+using System.Web;
+using System.Web.Security;
+using System.Web.UI;
+using System.Web.UI.HtmlControls;
+using System.Web.UI.WebControls;
+using System.Web.UI.WebControls.WebParts;
+using System.Xml.Linq;
+using System.Web.Services;
+using System.Collections.Generic;
+using System.Globalization;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
+using System.IO;
+
+
+public partial class Account_ExpenceRegister : System.Web.UI.Page
+{
+    protected void Page_Load(object sender, EventArgs e)
+    {
+
+    }
+
+    [WebMethod]
+    public static List<BusinessEntities> GetExpense(string startdate, string enddate)
+    {
+        OperationClass operation = new OperationClass();
+        List<BusinessEntities> ilist = new List<BusinessEntities>();
+        try
+        {
+            string condition = "", orderClause = "";
+            DateTime datestart = new DateTime();
+            HttpContext.Current.Session["date"] = startdate + "-" + enddate;
+            DateTime dateend = new DateTime();
+            if (startdate != "" && enddate == "")
+            {
+
+                datestart = DateTime.ParseExact(startdate, "dd/MM/yyyy", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None);
+                startdate = datestart.ToString("MM/dd/yyyy");
+
+                condition = condition + " and  DATEDIFF(d,convert(varchar,a.created_on,101),'" + startdate + "')=0";
+
+                orderClause = " order by a.created_on asc";
+            }
+            if (startdate != "" && enddate != "")
+            {
+
+                datestart = DateTime.ParseExact(startdate, "dd/MM/yyyy", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None);
+                startdate = datestart.ToString("MM/dd/yyyy");
+
+
+                dateend = DateTime.ParseExact(enddate, "dd/MM/yyyy", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None);
+                enddate = dateend.ToString("MM/dd/yyyy");
+            }
+
+
+            string selectstatement = string.Format(@"select distinct expencestype,isnull(sum(amount),0) 'amount',who as'Whome' from tblexpencesentry a
+where isActive=1 and DATEDIFF(d,convert(varchar,a.createdOn,101),'" + startdate + "')<=0 and  DATEDIFF(d,convert(varchar,a.createdOn,101),'" + enddate + "')>=0 group by expencestype,amount,who");
+            DataTable dt = operation.GetTable4Command(selectstatement);
+            //  DataTable dtincome = (DataTable)HttpContext.Current.Session["dt"];
+
+
+
+            if (dt.Rows.Count > 0)
+            {
+                BusinessEntities bussiness = null;
+
+                DataTable dtExpence = new DataTable();
+                dtExpence.Columns.Add("Sr.");
+                dtExpence.Columns.Add("Expense Type");
+                dtExpence.Columns.Add("Amount");
+                dtExpence.Columns.Add("Whome");
+                int count = 1;
+                foreach (DataRow row in dt.Rows)
+                {
+
+                    bussiness = new BusinessEntities();
+                    bussiness.Expenditure_Type = Convert.ToString(row["expencestype"]);
+                    bussiness.Address = Convert.ToString(row["amount"]);
+                    bussiness.Name = Convert.ToString(row["Whome"]);
+                    ilist.Add(bussiness);
+
+                    try
+                    {
+
+                        DataRow dr1 = dtExpence.NewRow();
+                        dr1["Sr."] = count;
+                        dr1["Expense Type"] = Convert.ToString(row["expencestype"]);
+                        dr1["Amount"] = Convert.ToString(row["amount"]).ToString();
+                        dr1["Whome"] = Convert.ToString(row["Whome"]);
+                        dtExpence.Rows.Add(dr1);
+                    }
+                    catch (Exception ex)
+                    {
+                    }
+                    count = count + 1;
+
+                }
+
+
+
+                HttpContext.Current.Session["Expence"] = dtExpence;
+            }
+
+        }
+        catch (Exception ex)
+        {
+            return null;
+        }
+        return ilist;
+    }
+
+    protected void ExportToWord(object sender, EventArgs e)
+    {
+        DataTable dtExpence = new DataTable();
+        DataTable dtIncome = new DataTable();
+
+        dtExpence = (DataTable)HttpContext.Current.Session["Expence"];
+        dtIncome = (DataTable)HttpContext.Current.Session["Income"];
+        Double dtExpencevalue = 0;
+        Double dtIncomevalue = 0;
+
+        for (int i = 0; i < dtExpence.Rows.Count; i++)
+        {
+            dtExpencevalue = dtExpencevalue + Convert.ToDouble(dtExpence.Rows[i]["Amount"]);
+        }
+        //for (int i = 0; i < dtIncome.Rows.Count; i++)
+        //{
+        //    dtIncomevalue = dtIncomevalue + Convert.ToDouble(dtIncome.Rows[i]["Amount"]);
+        //}
+
+        DataRow dr = dtExpence.NewRow();
+        dr["Sr."] = "";
+        dr["Expense Type"] = "Total        ";
+        dr["Amount"] = dtExpencevalue;
+        dtExpence.Rows.Add(dr);
+
+        //DataRow dr1 = dtIncome.NewRow();
+        //dr1["Sr."] = "";
+        //dr1["Income Type"] = "Total";
+        //dr1["Amount"] = dtIncomevalue;
+        //dtIncome.Rows.Add(dr1);
+
+        try
+        {
+            //GridView GridView1 = new GridView();
+            //GridView1.AllowPaging = false;
+            //GridView1.DataSource = dtIncome;
+            //GridView1.CellPadding = 5;
+            //GridView1.DataBind();
+
+            GridView GridView2 = new GridView();
+            GridView2.AllowPaging = false;
+            GridView2.DataSource = dtExpence;
+            GridView2.CellPadding = 5;
+            GridView2.DataBind();
+
+            // GridView1.CaptionAlign = "TOP";
+            Response.Clear();
+            Response.Buffer = true;
+            Response.AddHeader("content-disposition",
+                "attachment;filename=ExpenceRegister_" + System.DateTime.Now + ".doc");
+            Response.Charset = "";
+            Response.ContentType = "application/vnd.ms-word ";
+            StringWriter sw = new StringWriter();
+
+            OperationClass operation = new OperationClass();
+            string CollegeName = operation.ExecuteScalar4Command("select upper(CompanyName) from tblcompanymaster where Isselected=1");
+
+            string address = operation.ExecuteScalar4Command("select upper(address) from tblcompanymaster where Isselected=1");
+            var strs = address.Split(','); string a = "", b = "", cc = "";
+            for (int i = 0; i < strs.Length; i++)
+            {
+                if (i > 2)
+                    b = b + " " + strs[i];
+                else if (i < 3)
+                    a = a + " " + strs[i];
+            }
+            sw.WriteLine("<Table border='0' cellSpacing='0' cellPadding='0' style='font-size:10.0pt; font-family:Calibri; width:100%; background:white;'>");
+            sw.WriteLine("<tr>");
+            sw.WriteLine("<Td align='center'><font style='font-size:10.0pt; font-family:algerian;'></font><br/><font style='font-size:12.0pt; font-family:Cooper Black;'>" + CollegeName + "</font></td>");
+            sw.WriteLine("<Tr><Td align='center'>" + a + "</Td></Tr>");
+            sw.WriteLine("<Tr><Td align='center'>" + b + "</Td></Tr>");
+            sw.WriteLine("</Td></Tr></TABLE>");
+            sw.WriteLine("<br/><br/>");
+            //sw.WriteLine("<table><tr><td><b>INCOME : </b></td><td></td></tr>");
+
+            sw.WriteLine("<tr><td></td><td>");
+
+
+            HtmlTextWriter hw = new HtmlTextWriter(sw);
+            //GridView1.RenderControl(hw);
+            sw.WriteLine("</td></tr>");
+            sw.WriteLine("<tr><td><b>EXPENSE </b></td><td></td></tr>");
+
+            sw.WriteLine("<b>: </b>");
+            sw.WriteLine("<tr><td></td><td>");
+            GridView2.RenderControl(hw);
+            sw.WriteLine("</td></tr></table>");
+
+            sw.WriteLine("<br/><br/><table><tr><td>");
+            //sw.WriteLine("Total Amount</td><td> = Total Income Amount - Total Expense Amount </td></tr><tr><td>&nbsp;</td>");
+            //sw.WriteLine("<td>= " + dtIncomevalue + "-" + dtExpencevalue + "</td></tr>");
+            //sw.WriteLine("<tr><td>&nbsp</td><td>=" + Convert.ToDouble((dtIncomevalue - dtExpencevalue)) + "</td></tr>");
+
+
+            Response.Output.Write(sw.ToString());
+            Response.Flush();
+            Response.End();
+        }
+        catch (Exception ex)
+        {
+
+        }
+    }
+
+    [WebMethod]
+    public static string ViewFile()
+    {
+        OperationClass operation = new OperationClass();
+        List<BusinessEntities> ilist = new List<BusinessEntities>();
+        try
+        {
+            DataTable dtview = (DataTable)HttpContext.Current.Session["Expence"];
+            operation.createhtmlExpenseReport(dtview, "ExpenseReport", "Expense Report", 0);
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+        return "success";
+    }
+}
