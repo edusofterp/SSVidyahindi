@@ -873,7 +873,10 @@ lower(d.applicant_type)!='new' and b.acadmic_year = c.CompanyCode and d.Acadmic_
                 //dr1["When"] = "June Two Thousand Sixteen";   // Wordadmission
                // dr1["When"] = Wordadmission.Substring(0, Wordadmission.IndexOf(" ")) + " " + newadmission.Remove(0, 6);
                 dr1["When"] = "JUNE " + newadmission.Remove(0, 6);
-                dr1["When"] = "JUNE 2025";
+               
+               // dr1["When"] = "JUNE 2025";
+                string[] av = HttpContext.Current.Session["acadmicyear"].ToString().Split('-');
+                dr1["When"] = "JUNE " + av[0];
                 dr1["Mother"] = Convert.ToString(dt_lc.Rows[0]["Mother_Name"]);
 
                 ds.Tables["LeavingCertificates"].Rows.Add(dr1);
